@@ -4,10 +4,12 @@ use leptos::prelude::*;
 use serde_json::Value;
 
 use crate::{
+    i18n::{tr, txt},
     api::{self, clock, Track},
     pages::{Icon, People},
     social::Shared,
     state::{app, Panel, Route},
+    together::TogetherPanel,
 };
 
 /// Retournement du disque quand le titre change.
@@ -99,10 +101,10 @@ pub fn Disc() -> impl IntoView {
 #[component]
 pub fn PlayerBar() -> impl IntoView {
     let app = app();
-    let name = move || app.track.with(|t| t.as_ref().map_or("Rien en lecture".into(), |t| t.name.clone()));
+    let name = move || app.track.with(|t| t.as_ref().map_or(txt("Rien en lecture").into(), |t| t.name.clone()));
     let artists = move || match app.track.get() {
         Some(t) => view! { <People list=t.people/> }.into_any(),
-        None => view! { <span>"Choisis un titre pour commencer"</span> }.into_any(),
+        None => view! { <span>{txt("Choisis un titre pour commencer")}</span> }.into_any(),
     };
     let duration = Memo::new(move |_| app.track.with(|t| t.as_ref().map_or(0.0, |t| t.duration)));
     // Pendant le glissement, le curseur suit la main et pas la lecture.
@@ -115,8 +117,8 @@ pub fn PlayerBar() -> impl IntoView {
     let panel = move |p| move || app.panel.get() == p;
 
     view! {
-        <footer class="player glass" data-glass="" aria-label="Lecteur">
-            <button class="disc-button" title="Paroles" aria-label="Ouvrir les paroles" on:click=move |_| app.go(Route::Lyrics)>
+        <footer class="player glass" data-glass="" aria-label=txt("Lecteur")>
+            <button class="disc-button" title=txt("Paroles") aria-label=txt("Ouvrir les paroles") on:click=move |_| app.go(Route::Lyrics)>
                 <Disc/>
             </button>
             <div class="now">
@@ -125,18 +127,18 @@ pub fn PlayerBar() -> impl IntoView {
             </div>
             <div class="transport">
                 <div class="buttons">
-                    <button class="icon" class:on=move || app.shuffle.get() disabled=idle title="Aléatoire" aria-label="Aléatoire" aria-pressed=move || app.shuffle.get().to_string() on:click=move |_| app.toggle_shuffle()><Icon name="shuffle"/></button>
-                    <button class="icon" disabled=idle title="Précédent" aria-label="Précédent" on:click=move |_| app.previous()><Icon name="previous"/></button>
-                    <button class="icon play" disabled=idle aria-label=move || if app.playing.get() { "Pause" } else { "Lecture" } on:click=move |_| app.toggle()>
+                    <button class="icon" class:on=move || app.shuffle.get() disabled=idle title=txt("Aléatoire") aria-label=txt("Aléatoire") aria-pressed=move || app.shuffle.get().to_string() on:click=move |_| app.toggle_shuffle()><Icon name="shuffle"/></button>
+                    <button class="icon" disabled=idle title=txt("Précédent") aria-label=txt("Précédent") on:click=move |_| app.previous()><Icon name="previous"/></button>
+                    <button class="icon play" disabled=idle aria-label=move || if app.playing.get() { txt("Pause") } else { txt("Lecture") } on:click=move |_| app.toggle()>
                         {move || if app.playing.get() { view! { <Icon name="pause"/> } } else { view! { <Icon name="play"/> } }}
                     </button>
-                    <button class="icon" disabled=idle title="Suivant" aria-label="Suivant" on:click=move |_| app.next()><Icon name="next"/></button>
-                    <button class="icon" class:on=move || { app.repeat.get() > 0 } class:one=move || app.repeat.get() == 2 disabled=idle title="Répéter" aria-label=move || ["Répétition désactivée", "Répéter la liste", "Répéter le titre"][app.repeat.get().min(2) as usize] on:click=move |_| app.cycle_repeat()><Icon name="repeat"/></button>
+                    <button class="icon" disabled=idle title=txt("Suivant") aria-label=txt("Suivant") on:click=move |_| app.next()><Icon name="next"/></button>
+                    <button class="icon" class:on=move || { app.repeat.get() > 0 } class:one=move || app.repeat.get() == 2 disabled=idle title=txt("Répéter") aria-label=move || [txt("Répétition désactivée"), txt("Répéter la liste"), txt("Répéter le titre")][app.repeat.get().min(2) as usize] on:click=move |_| app.cycle_repeat()><Icon name="repeat"/></button>
                 </div>
                 <div class="seek">
                     <time>{move || clock(shown())}</time>
                     <input type="range" min="0" max=move || duration.get().max(1.0) step="1000" disabled=idle
-                        aria-label="Position dans le titre" aria-valuetext=move || clock(shown())
+                        aria-label=txt("Position dans le titre") aria-valuetext=move || clock(shown())
                         style:--v=move || format!("{:.2}%", ratio())
                         prop:value=move || shown().to_string()
                         on:input:target=move |ev| drag.set(ev.target().value().parse().ok())
@@ -148,14 +150,14 @@ pub fn PlayerBar() -> impl IntoView {
                 </div>
             </div>
             <div class="extras">
-                <button class="icon heart" class:on=move || app.liked.get() disabled=idle title="J'aime" aria-label="J'aime" aria-pressed=move || app.liked.get().to_string() on:click=move |_| app.toggle_like()><Icon name="heart"/></button>
-                <button class="icon" disabled=idle title="Ajouter à une playlist" aria-label="Ajouter à une playlist" on:click=move |_| app.adding.set(app.track.get_untracked())><Icon name="add"/></button>
-                <button class="icon" disabled=idle title="Envoyer à un ami" aria-label="Envoyer à un ami" on:click=move |_| app.social.sharing.set(app.track.get_untracked().map(Shared::Track))><Icon name="send"/></button>
-                <button class="icon" class:on=panel(Panel::Queue) title="File d'attente" aria-label="File d'attente" on:click=move |_| app.toggle_panel(Panel::Queue)><Icon name="queue"/></button>
-                <button class="icon" class:on=panel(Panel::Devices) title="Appareils" aria-label="Appareils" on:click=move |_| app.toggle_panel(Panel::Devices)><Icon name="device"/></button>
-                <button class="icon" title="Mini-lecteur" aria-label="Mini-lecteur" on:click=move |_| app.open_mini()><Icon name="mini"/></button>
-                <button class="icon" class:on=move || app.full.get() title="Plein écran (F11)" aria-label="Plein écran" on:click=move |_| app.set_full(!app.full.get_untracked())><Icon name="full"/></button>
-                <input class="volume" type="range" min="0" max="1" step="0.01" aria-label="Volume" title="Volume"
+                <button class="icon heart" class:on=move || app.liked.get() disabled=idle title=txt("J'aime") aria-label=txt("J'aime") aria-pressed=move || app.liked.get().to_string() on:click=move |_| app.toggle_like()><Icon name="heart"/></button>
+                <button class="icon" disabled=idle title=txt("Ajouter à une playlist") aria-label=txt("Ajouter à une playlist") on:click=move |_| app.adding.set(app.track.get_untracked())><Icon name="add"/></button>
+                <button class="icon" disabled=idle title=txt("Envoyer à un ami") aria-label=txt("Envoyer à un ami") on:click=move |_| app.social.sharing.set(app.track.get_untracked().map(Shared::Track))><Icon name="send"/></button>
+                <button class="icon" class:on=panel(Panel::Queue) title=txt("File d'attente") aria-label=txt("File d'attente") on:click=move |_| app.toggle_panel(Panel::Queue)><Icon name="queue"/></button>
+                <button class="icon" class:on=panel(Panel::Devices) title=txt("Appareils") aria-label=txt("Appareils") on:click=move |_| app.toggle_panel(Panel::Devices)><Icon name="device"/></button>
+                <button class="icon" title=txt("Mini-lecteur") aria-label=txt("Mini-lecteur") on:click=move |_| app.open_mini()><Icon name="mini"/></button>
+                <button class="icon" class:on=move || app.full.get() title=txt("Plein écran (F11)") aria-label=txt("Plein écran") on:click=move |_| app.set_full(!app.full.get_untracked())><Icon name="full"/></button>
+                <input class="volume" type="range" min="0" max="1" step="0.01" aria-label=txt("Volume") title=txt("Volume")
                     style:--v=move || format!("{:.0}%", app.volume.get() * 100.0)
                     prop:value=move || app.volume.get().to_string()
                     on:input:target=move |ev| if let Ok(v) = ev.target().value().parse() { app.set_volume(v, false) }
@@ -172,6 +174,7 @@ pub fn Panels() -> impl IntoView {
         Panel::None => ().into_any(),
         Panel::Queue => view! { <Queue/> }.into_any(),
         Panel::Devices => view! { <Devices/> }.into_any(),
+        Panel::Together => view! { <TogetherPanel/> }.into_any(),
     }
 }
 
@@ -183,14 +186,14 @@ fn Queue() -> impl IntoView {
         api::get("/me/player/queue", &[])
     });
     view! {
-        <aside class="panel glass" data-glass="" aria-label="File d'attente">
-            <h2>"À suivre"</h2>
+        <aside class="panel glass" data-glass="" aria-label=txt("File d'attente")>
+            <h2>{txt("À suivre")}</h2>
             {move || data.get().map(|result| match result {
-                Err(e) => view! { <p class="muted">{e}</p> }.into_any(),
+                Err(e) => view! { <p class="muted">{tr(&e)}</p> }.into_any(),
                 Ok(v) => {
                     let tracks = Track::list(&v["queue"]);
                     if tracks.is_empty() {
-                        return view! { <p class="muted">"La file est vide. Ajoute un titre avec le bouton file d'attente d'une liste."</p> }.into_any();
+                        return view! { <p class="muted">{txt("La file est vide. Ajoute un titre avec le bouton file d'attente d'une liste.")}</p> }.into_any();
                     }
                     tracks.into_iter().enumerate().map(|(i, t)| view! {
                         <div class="mini rise" style:--i=i.to_string()>
@@ -210,25 +213,25 @@ fn Devices() -> impl IntoView {
     let data = LocalResource::new(|| api::get("/me/player/devices", &[]));
     let row = move |(i, device): (usize, &Value)| {
         let id = device["id"].as_str()?.to_string();
-        let name = device["name"].as_str().unwrap_or("Appareil").to_string();
+        let name = device["name"].as_str().unwrap_or(txt("Appareil")).to_string();
         let active = device["is_active"] == true;
         Some(view! {
             <button class="mini rise" class:on=active style:--i=i.to_string() on:click=move |_| app.transfer(id.clone())>
                 <Icon name="device"/>
-                <div class="now"><strong>{name}</strong><span>{if active { "En cours" } else { "Écouter ici" }}</span></div>
+                <div class="now"><strong>{name}</strong><span>{if active { txt("En cours") } else { txt("Écouter ici") }}</span></div>
             </button>
         })
     };
     view! {
-        <aside class="panel glass" data-glass="" aria-label="Appareils">
-            <h2>"Écouter sur"</h2>
+        <aside class="panel glass" data-glass="" aria-label=txt("Appareils")>
+            <h2>{txt("Écouter sur")}</h2>
             {move || data.get().map(|result| match result {
-                Err(e) => view! { <p class="muted">{e}</p> }.into_any(),
+                Err(e) => view! { <p class="muted">{tr(&e)}</p> }.into_any(),
                 Ok(v) => {
                     let list = v["devices"].as_array().cloned().unwrap_or_default();
                     let rows = list.iter().enumerate().filter_map(row).collect::<Vec<_>>();
                     if rows.is_empty() {
-                        return view! { <p class="muted">"Aucun appareil. Ouvre l'appli Spotify sur ton PC ou ton téléphone, puis rouvre ce menu."</p> }.into_any();
+                        return view! { <p class="muted">{txt("Aucun appareil. Ouvre l'appli Spotify sur ton PC ou ton téléphone, puis rouvre ce menu.")}</p> }.into_any();
                     }
                     rows.into_any()
                 }

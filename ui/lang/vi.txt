@@ -1,0 +1,486 @@
+Chọn ngôn ngữ của bạn
+Bạn có thể đổi bất cứ lúc nào trong Giao diện.
+Ngôn ngữ
+Tiếp tục
+Xong rồi!
+Bạn đã kết nối. Hãy đóng thẻ này và quay lại Lagon.
+Kết nối bị từ chối
+Quay lại Lagon để thử lại.
+Không có gì ở đây
+Quay lại Lagon.
+Đã sao chép địa chỉ
+Không sao chép được, hãy tự chọn địa chỉ
+Trang đăng nhập Spotify đang mở trong trình duyệt. Nhấn Đồng ý, Lagon sẽ tự quay lại.
+Kết nối tài khoản Spotify Premium của bạn. Chỉ cần làm một lần.
+Mở lại trang
+Đăng nhập bằng Spotify
+Đổi Client ID
+Lần đầu: Spotify yêu cầu một khóa cá nhân miễn phí. Chỉ mất hai phút.
+Mở trang Spotify. Điền tên là Lagon, thêm mô tả, rồi chọn *Web API* và *Web Playback SDK*.
+Mở trang Spotify
+Trong *Redirect URIs*, dán địa chỉ này, nhấn Add rồi lưu.
+Sao chép
+Sao chép *Client ID* hiển thị và dán vào đây. Trang đăng nhập sẽ tự mở.
+Trang chủ
+Tìm kiếm
+Playlist
+Bài hát đã thích
+Lời bài hát
+Bạn bè
+Bộ chỉnh âm
+Giao diện
+Các trang
+Quay lại
+Đang tải
+Phát {}
+Xem trước
+Xem trước {}
+Thêm vào hàng chờ
+Thêm vào playlist
+Gửi cho bạn bè
+Xin chào
+Chào buổi tối
+Những bài bạn vừa nghe sẽ hiện ở đây.
+Playlist của bạn
+Nghe gần đây
+Nghe đi nghe lại tháng này
+Bài hát, nghệ sĩ, album hoặc playlist
+Tìm
+Gõ vài chữ để tìm trên toàn Spotify.
+Không có kết quả. Kiểm tra chính tả hoặc thử tên nghệ sĩ.
+Bài hát
+Nghệ sĩ
+Album
+Bạn chưa có playlist nào trên Spotify.
+Thử lại
+Xem thêm
+Bộ sưu tập của bạn
+Playlist
+Album
+Spotify không chia sẻ nội dung playlist này với ứng dụng khác. Bạn vẫn có thể nghe bằng nút Phát.
+{} của {}
+Phát
+Chưa có gì ở đây.
+Không tìm thấy nghệ sĩ
+Nghệ sĩ
+Nên nghe
+Album và đĩa đơn
+Không có album nào.
+Sửa lời
+Căn lời theo nhạc
+Thêm lời
+Hiện lời bài hát?
+Lời lấy từ LRCLIB, cơ sở dữ liệu mở và miễn phí. Tên bài, nghệ sĩ, album và thời lượng của mỗi bài bạn nghe sẽ được gửi đến đó.
+Lưu ý: quy định của Spotify dành cho nhà phát triển cấm thêm lời từ dịch vụ khác.
+Bật lời bài hát
+Không có nhạc đang phát
+Phát một bài và lời sẽ hiện ở đây.
+Lời chưa đồng bộ
+Nhạc không lời
+Không có lời, cứ tận hưởng âm nhạc.
+Không tìm thấy lời
+LRCLIB chưa có bài này. Bạn có thể thêm lời bằng nút bên dưới đĩa.
+Lời không khả dụng
+Đã áp dụng chủ đề
+Văn bản này không phải chủ đề hợp lệ
+Đã sao chép chủ đề
+Đĩa than của bạn
+Kiểu đĩa than
+Màu sắc
+Màu nhấn
+Nền
+Ánh sáng
+Chữ
+Không khí tự động
+Dùng ảnh bìa làm nền
+Kính
+Sắc độ
+Độ mờ
+Hiệu ứng kính lúp
+Bo góc
+Chữ và lời bài hát
+Phông chữ
+Cỡ chữ lời bài hát
+Độ nghiêng
+Lời bài hát (LRCLIB)
+Bố cục
+Menu bên phải
+Trình phát ở trên
+Hiệu ứng âm thanh
+Hoạt ảnh
+Chế độ nhẹ (PC chậm)
+CSS của bạn
+CSS tùy chỉnh
+Chia sẻ chủ đề
+Chủ đề cần nhập
+Dán chủ đề vào đây
+Sao chép chủ đề của tôi
+Áp dụng chủ đề này
+Đặt lại tất cả
+Tài khoản và phiên bản
+Kiểm tra cập nhật
+Xem lại phần giới thiệu
+Đăng xuất khỏi Spotify
+Không có
+Shift
+Phím cách
+Page Up
+Page Down
+Thêm Ctrl hoặc Alt vào tổ hợp phím
+Phím tắt dùng khắp Windows
+Đã có phần mềm khác dùng
+Nhấn các phím…
+Nhấp rồi gõ tổ hợp phím. Backspace để xóa, Esc để hủy.
+Trạng thái Discord
+Hiện bài tôi đang nghe
+Bài hát hiện trên hồ sơ của bạn khi Discord đang mở trên PC này.
+Chào mừng đến với Lagon
+Nhạc Spotify của bạn, trong một ứng dụng hợp gu bạn. Dạo một vòng trong một phút nhé?
+Mọi thứ bắt đầu ở đây
+Trang chủ, tìm kiếm, playlist, nghệ sĩ và bài hát đã thích. Phần còn lại ta xem ngay bây giờ.
+Trình phát
+Nó theo bạn trên mọi trang. Dấu + cất bài hát vào playlist, và bạn cũng có thể xem bài tiếp theo, đổi thiết bị hoặc mở trình phát mini.
+phát hoặc tạm dừng
+Đĩa than và lời bài hát
+Đĩa chuyển động theo nhạc. Lời chạy bên cạnh nếu bạn bật lên.
+toàn màn hình
+Bạn bè của bạn
+Khi bật trang này, bạn nhận được ID Lagon. Trao đổi ID với bạn bè để trò chuyện và gửi cho nhau bài hát, playlist và nhãn dán.
+Âm thanh của bạn
+Chọn một thiết lập sẵn như Tăng âm trầm hoặc Chơi game, hoặc kéo các thanh trượt. Thiết lập của bạn được lưu trong Riêng tôi.
+Theo ý bạn
+Đĩa than hay băng cassette, màu sắc, kính, bố cục: tất cả đổi ở đây. Bên dưới, bạn cũng có thể tắt trạng thái Discord, thứ cho bạn bè thấy bạn đang nghe gì.
+Đến lượt bạn
+Hai phím tắt cần nhớ. Bạn có thể xem lại phần giới thiệu trong Giao diện.
+tìm bài hát hoặc thao tác
+Ctrl + Alt + Phím cách
+tạm dừng từ bất kỳ ứng dụng nào
+Giới thiệu Lagon
+Bỏ qua
+Bắt đầu nào
+Hoàn tất
+Tiếp theo
+Bỏ qua phần giới thiệu
+Không phát gì
+Chọn một bài để bắt đầu
+Trình phát nhạc
+Mở lời bài hát
+Ngẫu nhiên
+Trước đó
+Tạm dừng
+Phát nhạc
+Lặp lại
+Đã tắt lặp lại
+Lặp lại danh sách
+Lặp lại bài hát
+Vị trí trong bài
+Thích
+Hàng chờ
+Thiết bị
+Trình phát mini
+Toàn màn hình (F11)
+Toàn màn hình
+Âm lượng
+Bài tiếp theo
+Hàng chờ trống. Thêm bài bằng nút hàng chờ trong một danh sách.
+Thiết bị khác
+Đang phát
+Nghe ở đây
+Nghe trên
+Không có thiết bị nào. Mở ứng dụng Spotify trên PC hoặc điện thoại, rồi mở lại menu này.
+Quay lại Lagon
+Windows đã chặn cài đặt
+Tải về thủ công
+Lagon {} đã sẵn sàng
+Đang cài đặt…
+Cập nhật
+Để sau
+Phát hoặc tạm dừng
+Bài sau
+Bài trước
+Phát ngẫu nhiên
+Bật hoặc tắt
+Đổi chế độ
+Thích bài này
+Thêm hoặc bỏ
+Thêm bài này vào playlist
+Bài hiện tại
+Gửi bài này cho bạn bè
+Luôn ở trên cùng
+Xem bài tiếp theo
+Đổi thiết bị
+Nghe ở nơi khác
+Trang
+Những điều cơ bản về Lagon
+Giao diện và cài đặt
+Bài hát · {}
+Bảng lệnh nhanh
+Bài hát, nghệ sĩ, thao tác…
+Tìm hoặc chạy một thao tác
+Chưa có gì. Gõ tiếp hoặc thử từ khác.
+Không tên
+Spotify không tạo được playlist
+Đã thêm vào {}
+Đã cho phép, hãy chọn playlist
+Tạo “{}”
+Playlist riêng tư mới
+Bạn chưa có playlist riêng. Nhập tên để tạo.
+Đóng
+Cần cấp một quyền
+Để sửa playlist của bạn, Spotify cần bạn đồng ý. Trang sẽ mở trong trình duyệt, và chỉ một lần duy nhất.
+Mở lại trang Spotify
+Cho phép trong Spotify
+Tìm playlist hoặc tạo mới
+Tìm hoặc tạo playlist
+Spotify không hiện nội dung playlist này cho ứng dụng khác. Bạn vẫn có thể nghe.
+{} bài hát
+{} bài
+Chưa có gì bên trong.
+và {} bài khác
+và 1 bài khác
+Mở
+Đóng xem trước
+Không lưu được lời: bộ nhớ của ứng dụng đã đầy
+Đã lưu lời
+Đã xóa lời của bạn
+Lời bài “{}”
+Dán hoặc gõ lời, mỗi dòng một câu. Sau đó căn từng câu theo nhạc bằng Phím cách.
+Mỗi dòng một câu
+Căn bằng Phím cách
+Lưu
+Hủy
+Xóa
+Đang dừng: nhấn P để tiếp tục
+Nhấn Phím cách đúng lúc câu này bắt đầu
+Phím cách ở đầu mỗi câu
+{} trên {}
+“{}” không còn phát nữa
+Phát lại để căn từ đầu, hoặc giữ phần đã làm.
+← Câu trước
+Tạm dừng (P)
+Tiếp tục (P)
+Làm lại từ đầu
+Giữ lại
+Về lại văn bản
+Trung tính
+Tăng âm trầm
+Trầm cực mạnh
+Chơi game
+Giọng rõ
+Âm cao rõ
+Rap
+Điện tử
+Rock
+Pop
+Mộc
+Ban đêm
+Riêng tôi
+Chế độ DJ
+Đã tắt
+Đang áp dụng cho nhạc của bạn
+Đang chờ bài hát
+Giữ thiết lập này
+Thoát
+Đưa về 0
+Bật bộ chỉnh âm
+{} hertz
+Bạn đang nghe trên thiết bị khác: bộ chỉnh âm chỉ tác động lên âm thanh do Lagon phát.
+Thiết lập sẵn
+Chọn một dải để bắt đầu
+Đang giữ 1 dải
+Đang giữ {} dải
+Chọn một dải hoặc thả ra. Giữ phím: chỉ trong lúc nhấn.
+Tăng hoặc giảm. Có Shift sẽ nhanh hơn.
+Cắt hoặc đẩy hết mức trong lúc nhấn.
+Chọn tất cả, hoặc về thiết lập ban đầu.
+Esc
+Thoát và lấy lại thiết lập của bạn.
+Cổ điển
+Có màu
+Trong suốt
+Có hình
+Băng cassette
+Đầm phá
+Than hồng
+Vườn cây
+Nửa đêm
+Sương giá
+Tăng âm lượng
+Giảm âm lượng
+Phiên Spotify đã hết hạn, hãy đăng nhập lại
+Chưa có thiết bị sẵn sàng: mở ứng dụng Spotify rồi chọn ở đây
+Đã thêm “{}” vào hàng chờ
+Trình phát mini chỉ có trong ứng dụng Windows
+Mở trong Spotify
+Lagon đang ở bản mới nhất
+Hiện không kiểm tra được cập nhật
+Cập nhật thất bại: {}
+Lỗi trình phát
+Bộ chỉnh âm và hiệu ứng làm mất tiếng: chúng đã được tắt, hãy phát lại bài hát
+Cần Spotify Premium để nghe ở đây
+Spotify từ chối trình phát, hãy đăng nhập lại
+Không thể phát tiếng ở đây: mở ứng dụng Spotify, tôi sẽ điều khiển nó
+Không có biệt danh
+ID của bạn không còn được nhận ra
+Máy chủ không tìm thấy tài khoản của bạn nữa. Bạn có thể bắt đầu lại với ID mới, nhưng phải thêm lại bạn bè.
+Tạo ID mới
+Máy chủ bạn bè đang ngủ
+Lagon tự thử lại. Nhạc của bạn vẫn chạy bình thường.
+Nghe cùng bạn bè
+Trò chuyện và gửi cho nhau bài hát, playlist và nhãn dán. Khi bật trang này, bạn nhận được ID Lagon để đưa cho bạn bè.
+Bật bạn bè
+Biệt danh, danh sách bạn bè và tin nhắn sẽ được lưu trên máy chủ Lagon, không mã hóa đầu cuối. Bạn có thể xóa tất cả trong Giao diện.
+ID Lagon của bạn là {}. Hãy chọn biệt danh bạn bè sẽ thấy.
+Biệt danh của bạn
+Tin nhắn đi qua máy chủ Lagon và được lưu ở đó. Chúng không được mã hóa đầu cuối: đừng viết điều bí mật.
+muốn thêm bạn
+Chấp nhận
+Chấp nhận {}
+Từ chối
+Từ chối {}
+Đã gửi lời mời
+Hủy lời mời
+Chưa có ai. Đưa ID của bạn cho bạn bè, hoặc nhập ID của họ.
+Chọn một người để trò chuyện và gửi nhạc.
+Không sao chép được ID
+Lưu biệt danh
+Đổi biệt danh
+Sao chép ID của tôi
+Đã sao chép ID!
+Ngoại tuyến, sẽ thử lại sớm…
+ID của một người bạn
+ID của người bạn cần thêm
+Thêm
+Thêm người bạn này
+Bạn: {}
+Chào một câu đi!
+Hôm nay
+Hôm qua
+Trực tuyến
+Ngoại tuyến
+Tùy chọn
+Gỡ bỏ
+Chặn
+Đóng tùy chọn
+Chặn {}?
+Gỡ {}?
+Có
+Không
+Tin nhắn trước đó
+Gửi nhãn dán này
+Tin nhắn đầu tiên? Gửi lời chào đi.
+Không đọc được bài hát
+Chưa gửi được. Thử lại
+Nhãn dán
+Gửi nhạc
+Viết tin nhắn
+Tin nhắn
+Gửi
+Nhạc để gửi
+Bài hát, album, playlist
+Tìm nhạc để gửi
+Ngay lúc này
+Không có kết quả.
+Hãy thêm bạn bè trước
+Trao đổi ID trong trang Bạn bè, rồi các bạn có thể gửi nhạc cho nhau.
+Mở trang Bạn bè
+Đã gửi
+Xóa ID, bạn bè và tin nhắn của bạn?
+Có, xóa tất cả
+Xóa tài khoản Bạn bè của tôi
+Không kết nối được máy chủ bạn bè, hãy thử lại sau giây lát
+Nhãn dán
+Tin nhắn từ phiên bản Lagon mới hơn
+{} muốn kết bạn với bạn
+{} giờ đã là bạn của bạn
+Chào
+Mê quá
+Cười xỉu
+Nhảy nào
+Cháy quá
+Thư giãn
+Giỏi lắm
+Tiệc thôi
+Cái gì?!
+Ngủ thôi
+Buồn
+Tức giận
+Nhãn dán này có trong phiên bản Lagon mới hơn
+Lỗi không xác định
+Không kết nối được Spotify: {}
+Kết nối bị từ chối ({}): {}
+Không mở được trình duyệt: {}
+Spotify từ chối: {}
+Quá nhiều yêu cầu đến Spotify, thử lại sau {} giây
+Spotify {}: không có chi tiết
+Không đọc được kho khóa của Windows: {}
+Dịch vụ lời bài hát trả về {}
+Thiếu Client ID
+Đã hủy đăng nhập sau 3 phút
+Spotify không cấp refresh token
+Không kết nối được Spotify, hãy kiểm tra mạng
+Không tìm thấy cửa sổ
+Ứng dụng đã ở bản mới nhất
+Windows không lưu được ID của bạn
+Không kết nối được dịch vụ lời bài hát
+Quá nhiều yêu cầu lời bài hát, thử lại sau một phút
+Trình phát ngoại tuyến, đang kết nối lại…
+Nhấn phát để bật tiếng
+Trình phát chưa sẵn sàng
+Hãy chọn biệt danh trước
+Hai bạn đã là bạn bè
+Không ai có ID này, hãy kiểm tra lại
+Danh sách bạn bè đã đầy
+Hai bạn không còn là bạn bè
+Máy chủ Lagon gặp sự cố
+Từ từ thôi! Thử lại sau một lát
+Cần ít nhất một chữ cái
+ID gồm 8 chữ và số, ví dụ 7KQ4-M2XD
+Đó là ID của chính bạn
+ID không hợp lệ
+Tin nhắn không hợp lệ
+Không thể gửi tin nhắn này
+Bạn đang theo dõi {}
+Bạn không còn theo dõi {}
+Bỏ theo dõi {}
+Theo dõi {}
+Đang theo dõi
+Theo dõi
+Không có nghệ sĩ nào tên này.
+Bạn chưa theo dõi ai. Hãy tìm một nghệ sĩ ở trên và theo dõi: sản phẩm mới của họ sẽ hiện ở đây.
+Để xem và thay đổi những người bạn theo dõi, Spotify cần bạn đồng ý. Trang sẽ mở trong trình duyệt, và chỉ một lần duy nhất.
+Tìm nghệ sĩ để theo dõi
+Mới phát hành
+Những gì nghệ sĩ của bạn phát hành trong ba tháng qua.
+Nghệ sĩ bạn theo dõi
+Bạn hay nghe
+Nghe cùng nhau
+Với một người bạn, cùng lúc
+Nghe cùng nhau chỉ có trong Lagon: bạn đã rời phiên nghe
+Đã gửi lời mời
+Phiên nghe cùng nhau đã kết thúc
+{} đang nghe cùng bạn
+{} đã rời phiên nghe
+{} phát nhạc trở lại
+{} đã tạm dừng nhạc
+{} đang chọn nhạc
+{} mời bạn nghe cùng nhau
+Mọi người sẽ nghe và điều khiển cùng một bản nhạc
+Tham gia
+Đang chờ bạn bè của bạn…
+Các bạn đang nghe cùng nhau
+Đang đồng bộ…
+Bài này không phát được ở máy bạn
+Bạn, đang dẫn nhạc
+Bạn
+Đang dẫn nhạc
+Đang nghe cùng bạn
+Cùng một bản nhạc, cùng một lúc, mỗi người dùng tài khoản Spotify Premium của mình. Ai cũng có thể tạm dừng, chuyển sang bài tiếp theo hoặc chọn bài khác.
+Hãy bật trang Bạn bè trước.
+Hiện không có người bạn nào khác trực tuyến.
+Mời
+Rời phiên nghe
+Phiên nghe này đã kết thúc
+Các bạn đã đủ 8 người, hết chỗ rồi
+Không thể chia sẻ bài này
+Hành động không xác định

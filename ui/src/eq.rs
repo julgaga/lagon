@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     dj::{self, Booth, Deck},
+    i18n::{self, tf, tr, txt},
     state::app,
     theme,
 };
@@ -93,7 +94,7 @@ fn curve(gains: &Gains, width: f64, height: f64) -> String {
 
 fn label(gain: f64) -> String {
     let gain = (gain * 10.0).round() / 10.0;
-    if gain == 0.0 { "0".into() } else { format!("{gain:+.1}").replace(".0", "").replace('.', ",") }
+    if gain == 0.0 { "0".into() } else { format!("{gain:+.1}").replace(".0", "").replace('.', if i18n::comma() { "," } else { "." }) }
 }
 
 #[component]
@@ -122,23 +123,23 @@ pub fn Equalizer() -> impl IntoView {
     on_cleanup(quit);
     let line = move || eq.with(|e| curve(&e.gains, 1000.0, 200.0));
     view! {
-        <h1 class="title">"Égaliseur"</h1>
+        <h1 class="title">{txt("Égaliseur")}</h1>
         <section class="eq sheet rise" class:off=move || eq.with(|e| !e.on) class:dj=live>
             <header>
-                <h2>{move || eq.with(|e| if e.dj { "Mode DJ".into() } else if e.on { e.name.clone() } else { "Désactivé".into() })}</h2>
+                <h2>{move || eq.with(|e| if e.dj { txt("Mode DJ").into() } else if e.on { tr(&e.name) } else { txt("Désactivé").into() })}</h2>
                 <span class="eq-status" class:live=move || app.eq_live.get()>{move || eq.with(|e| e.on).then(|| {
-                    if app.eq_live.get() { "Actif sur ta musique" } else { "En attente d'un titre" }
+                    if app.eq_live.get() { txt("Actif sur ta musique") } else { txt("En attente d'un titre") }
                 })}</span>
                 {move || if live.get() {
                     view! {
-                        <button class="soft" on:click=move |_| keep()>"Garder ce réglage"</button>
-                        <button class="soft" on:click=move |_| quit()>"Quitter"</button>
+                        <button class="soft" on:click=move |_| keep()>{txt("Garder ce réglage")}</button>
+                        <button class="soft" on:click=move |_| quit()>{txt("Quitter")}</button>
                     }.into_any()
                 } else {
                     view! {
-                        <button class="soft dj-button" on:click=move |_| play()>"Mode DJ"</button>
-                        <button class="soft" on:click=move |_| eq.update(|e| e.choose("Neutre"))>"Remettre à zéro"</button>
-                        <input type="checkbox" role="switch" aria-label="Activer l'égaliseur" prop:checked=move || eq.with(|e| e.on)
+                        <button class="soft dj-button" on:click=move |_| play()>{txt("Mode DJ")}</button>
+                        <button class="soft" on:click=move |_| eq.update(|e| e.choose("Neutre"))>{txt("Remettre à zéro")}</button>
+                        <input type="checkbox" role="switch" aria-label=txt("Activer l'égaliseur") prop:checked=move || eq.with(|e| e.on)
                             on:change:target=move |ev| eq.update(|e| e.on = ev.target().checked())/>
                     }.into_any()
                 }}
@@ -152,7 +153,7 @@ pub fn Equalizer() -> impl IntoView {
                 {BANDS.into_iter().enumerate().map(|(i, name)| view! {
                     <label class="band" class:held=move || live.get() && deck.with(|d| d.selected[i])>
                         <output>{move || label(eq.with(|e| e.gains[i]))}</output>
-                        <input type="range" min=-LIMIT max=LIMIT step="0.1" aria-label=format!("{name} hertz")
+                        <input type="range" min=-LIMIT max=LIMIT step="0.1" aria-label=tf("{} hertz", &[&name])
                             prop:value=move || eq.with(|e| e.gains[i]).to_string()
                             on:input:target=move |ev| if let Ok(v) = ev.target().value().parse() {
                                 if live.get_untracked() { dj::drag(deck, eq, i, v) } else { eq.update(|e| e.set_band(i, (v * 2.0).round() / 2.0)) }
@@ -169,12 +170,12 @@ pub fn Equalizer() -> impl IntoView {
                 }).collect_view()}
             </div>
             {move || app.is_remote().then(|| view! {
-                <p class="muted hint">"Tu écoutes sur un autre appareil : l'égaliseur agit seulement sur le son joué par Lagon."</p>
+                <p class="muted hint">{txt("Tu écoutes sur un autre appareil : l'égaliseur agit seulement sur le son joué par Lagon.")}</p>
             })}
         </section>
         {move || if live.get() { view! { <Booth deck names quit=move |()| quit()/> }.into_any() } else { view! {
-        <h2>"Préréglages"</h2>
-        <div class="eq-presets" role="radiogroup" aria-label="Préréglages">
+        <h2>{txt("Préréglages")}</h2>
+        <div class="eq-presets" role="radiogroup" aria-label=txt("Préréglages")>
             {PRESETS.iter().map(|(name, _)| *name).chain([CUSTOM]).enumerate().map(|(i, name)| {
                 let on = move || eq.with(|e| e.on && e.name == name);
                 let shape = move || {
@@ -185,7 +186,7 @@ pub fn Equalizer() -> impl IntoView {
                     <button class="eq-preset sheet rise" class:on=on style:--i=i.to_string() role="radio"
                         aria-checked=move || on().to_string() on:click=move |_| eq.update(|e| e.choose(name))>
                         <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="eq-line" d=shape/></svg>
-                        {name}
+                        {txt(name)}
                     </button>
                 }
             }).collect_view()}

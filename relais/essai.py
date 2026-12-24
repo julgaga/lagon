@@ -50,7 +50,28 @@ try:
     p.terminate(); p.wait(); p = lancer()
     v = appel(b, "GET", f"/sync?rev={vb['rev']}&after={m['id']}")[1]; ok("rattrape apres redemarrage", len(v["messages"]) == codes.count(200) and v["rev"] > vb["rev"], v)
     h = appel(b, "GET", f"/messages?with={a['id']}")[1]; ok("historique dans l'ordre", h["messages"][0] == m and [x["id"] for x in h["messages"]] == sorted(x["id"] for x in h["messages"]))
+    # ecoute a plusieurs
+    S = "spotify:track:"
+    vb = appel(b, "GET", "/sync")[1]
+    ok("pas d'ecoute au depart", vb["listen"] is None and vb["invites"] == [])
+    ok("un inconnu n'invite pas", appel(c, "POST", "/listen/invite", {"id": a["id"]})[0] == 403)
+    salon = appel(a, "POST", "/listen/invite", {"id": b["id"]})[1]
+    v = appel(b, "GET", f"/sync?rev={vb['rev']}")[1]; ok("invitation recue", v["invites"] == [{"room": salon["room"], "from": {"id": a["id"], "name": "Ana"}}], v)
+    ok("salon ferme aux autres", appel(c, "POST", "/listen/join", {"room": salon["room"]})[0] == 409)
+    r = appel(b, "POST", "/listen/join", {"room": salon["room"]})[1]; ok("rejoint", [m["name"] for m in r["members"]] == ["Ana", "Bob"] and r["lead"] == a["id"], r)
+    vb = appel(b, "GET", "/sync")[1]; res = {}
+    t = threading.Thread(target=lambda: res.update(v=appel(b, "GET", f"/sync?rev={vb['rev']}")[1], t=time.time())); t.start(); time.sleep(.4)
+    la = appel(a, "GET", "/listen/clock")[1]["now"]; depart = time.time()
+    e = appel(a, "POST", "/listen/state", {"seq": r["seq"], "uri": S + "abc", "playing": True, "position": 1234.5, "at": la, "lead": True, "forced": True})[1]; t.join()
+    ok("musique en direct", res["v"]["listen"]["state"] == {"uri": S + "abc", "playing": True, "position": 1234.5, "at": la, "by": a["id"]} and res["t"] - depart < .3, res)
+    ok("titre invalide", appel(b, "POST", "/listen/state", {"seq": e["seq"], "uri": "http://x", "playing": True, "position": 0, "at": la, "lead": True, "forced": True})[0] == 409)
+    appel(b, "POST", "/listen/ask", {"action": "next"}); ok("suivant demande au meneur", appel(a, "GET", "/sync")[1]["listen"]["ask"] == {"n": 1, "action": "next"})
+    ok("salon inconnu du tiers", appel(c, "GET", "/sync")[1]["listen"] is None and appel(c, "POST", "/listen/ask", {"action": "next"})[0] == 409)
+    appel(a, "POST", "/listen/leave", {}); ok("fini quand il ne reste qu'une personne", appel(b, "GET", "/sync")[1]["listen"] is None)
+    appel(a, "POST", "/listen/invite", {"id": b["id"]}); appel(b, "POST", "/listen/join", {"room": appel(b, "GET", "/sync")[1]["invites"][0]["room"]})
+    ok("rien dans la base", b"spotify:track:abc" not in b"".join(open(os.path.join(d, f), "rb").read() for f in os.listdir(d)))
     appel(b, "DELETE", f"/friends/{a['id']}?block=true")
+    ok("bloquer coupe l'ecoute", appel(b, "GET", "/sync")[1]["listen"] is None and appel(a, "GET", "/sync")[1]["listen"] is None)
     ok("bloque : plus de messages ni de demande", appel(a, "POST", "/messages", {"to": b["id"], "kind": "text", "body": {"text": "x"}, "nonce": "z"})[0] == 403 and appel(a, "POST", "/friends", {"id": b["id"]})[0] == 404)
     appel(b, "POST", "/friends", {"id": a["id"]}); appel(a, "POST", "/friends", {"id": b["id"]})
     v = appel(b, "GET", "/sync")[1]; ok("renoue sans anciens non lus", v["friends"][0]["unread"] == 0, v)

@@ -4,6 +4,7 @@ use leptos::{html, prelude::*};
 
 use crate::{
     api,
+    i18n::txt,
     state::{app, Route},
     theme,
 };
@@ -29,7 +30,7 @@ const STEPS: [Step; 8] = [
         route: Route::Home,
         target: ".nav",
         title: "Tout part d'ici",
-        text: "Ton accueil, la recherche, tes playlists et tes titres likés. Le reste, on le visite tout de suite.",
+        text: "Ton accueil, la recherche, tes playlists, tes artistes et tes titres likés. Le reste, on le visite tout de suite.",
         keys: &[],
     },
     Step {
@@ -48,7 +49,7 @@ const STEPS: [Step; 8] = [
     },
     Step {
         route: Route::Friends,
-        target: ".nav-item:nth-of-type(6)",
+        target: ".nav-item:nth-of-type(7)",
         title: "Tes amis",
         text: "Si tu actives cette page, tu reçois ton ID Lagon. Échange-le avec un ami pour discuter, et envoyez-vous des titres, des playlists et des stickers.",
         keys: &[],
@@ -75,6 +76,15 @@ const STEPS: [Step; 8] = [
         keys: &[("Ctrl + K", "trouver un titre ou une action"), ("Ctrl + Alt + Espace", "pause depuis n'importe quelle appli")],
     },
 ];
+
+/// Textes a traduire ; les noms de touches sans Espace restent tels quels.
+#[cfg(test)]
+pub fn texts() -> impl Iterator<Item = &'static str> {
+    STEPS.iter().flat_map(|s| {
+        let keys = s.keys.iter().flat_map(|(key, what)| [*key, *what]).filter(|k| !["F11", "Ctrl + K"].contains(k));
+        [s.title, s.text].into_iter().chain(keys)
+    })
+}
 
 /// Vrai une seule fois : au premier lancement d'une nouvelle installation.
 /// A appeler avant que l'appli n'enregistre ses reglages.
@@ -128,16 +138,16 @@ pub fn Tour() -> impl IntoView {
         event.stop_propagation();
     };
     view! {
-        <div class="tour" role="dialog" aria-modal="true" aria-label="Visite de Lagon" on:keydown=on_key>
+        <div class="tour" role="dialog" aria-modal="true" aria-label=txt("Visite de Lagon") on:keydown=on_key>
             <div class="tour-light" node_ref=light></div>
             <section class="tour-card" node_ref=card aria-live="polite">
                 {move || {
                     let step = &STEPS[at.get()];
                     view! {
                         <div class="tour-text">
-                            <h2>{step.title}</h2>
-                            <p>{step.text}</p>
-                            {step.keys.iter().map(|(key, what)| view! { <p class="tour-key"><kbd>{*key}</kbd>{*what}</p> }).collect_view()}
+                            <h2>{txt(step.title)}</h2>
+                            <p>{txt(step.text)}</p>
+                            {step.keys.iter().map(|(key, what)| view! { <p class="tour-key"><kbd>{txt(key)}</kbd>{txt(what)}</p> }).collect_view()}
                         </div>
                     }
                 }}
@@ -148,21 +158,21 @@ pub fn Tour() -> impl IntoView {
                     {move || {
                         let i = at.get();
                         if i == 0 {
-                            view! { <button class="soft" on:click=move |_| end()>"Passer"</button> }.into_any()
+                            view! { <button class="soft" on:click=move |_| end()>{txt("Passer")}</button> }.into_any()
                         } else {
-                            view! { <button class="soft" on:click=move |_| previous()>"Retour"</button> }.into_any()
+                            view! { <button class="soft" on:click=move |_| previous()>{txt("Retour")}</button> }.into_any()
                         }
                     }}
                     <button class="primary" node_ref=button on:click=move |_| next()>
                         {move || match at.get() {
-                            0 => "C'est parti",
-                            i if i + 1 == STEPS.len() => "Terminer",
-                            _ => "Suivant",
+                            0 => txt("C'est parti"),
+                            i if i + 1 == STEPS.len() => txt("Terminer"),
+                            _ => txt("Suivant"),
                         }}
                     </button>
                 </footer>
             </section>
-            <button class="link tour-skip" class:hidden=move || at.get() == 0 || at.get() + 1 == STEPS.len() on:click=move |_| end()>"Passer la visite"</button>
+            <button class="link tour-skip" class:hidden=move || at.get() == 0 || at.get() + 1 == STEPS.len() on:click=move |_| end()>{txt("Passer la visite")}</button>
         </div>
     }
 }

@@ -1,4 +1,32 @@
-﻿Confidentialité de Lagon
+﻿Lagon privacy (texte en français plus bas)
+
+Lagon has no ads, no statistics and no mandatory account. Here is everything it sends, and to whom.
+
+Always
+
+- Spotify: your sign-in, searches and playback commands. That is the heart of the app. Your session is kept in the Windows vault. Spotify's policy: https://www.spotify.com/legal/privacy-policy/
+- GitHub: Lagon asks whether a new version exists, at launch and then every 20 minutes. Nothing about you is added to the request, but GitHub sees your IP address. GitHub's policy: https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement
+
+Only if you turn it on
+
+- Lyrics (LRCLIB): the title, artist, album and length of the songs you play are sent to lrclib.net. Can be turned off in Appearance.
+- Friends page: your ID, nickname, friends list and messages are kept on Lagon's server, run by the author of the app. Your friends see when you are online. Messages are not end-to-end encrypted: the author could technically read them. The server does not log your IP address; it keeps it in memory for one hour at most to limit abusive sign-ups. The "Delete my Friends account" button, in Appearance, erases everything, except from a backup copy replaced every 12 hours.
+- Listen together: while you listen with friends, the current song, its position and pauses go through Lagon's server so everyone stays in time, and the people in the session see them. They are kept in memory only and erased when the session ends.
+
+On your computer
+
+- Discord: if Discord is open, Lagon gives it the current song for your profile. Can be turned off in Appearance.
+- Your settings, your themes and the lyrics you add stay on your PC.
+
+A question?
+
+Open a ticket: https://github.com/julgaga/lagon/issues
+
+
+----------------------------------------
+
+
+Confidentialité de Lagon
 
 Lagon n'a ni publicité, ni statistiques, ni compte obligatoire. Voici tout ce qu'il envoie, et à qui.
 
@@ -11,6 +39,7 @@ Seulement si tu l'actives
 
 - Paroles (LRCLIB) : le titre, l'artiste, l'album et la durée des morceaux écoutés sont envoyés à lrclib.net. À couper dans Apparence.
 - Page Amis : ton ID, ton pseudo, ta liste d'amis et tes messages sont gardés sur le serveur de Lagon, tenu par l'auteur de l'appli. Tes amis voient quand tu es en ligne. Les messages ne sont pas chiffrés de bout en bout : l'auteur pourrait techniquement les lire. Le serveur ne note pas ton adresse IP ; il la garde en mémoire une heure au plus pour limiter les inscriptions abusives. Le bouton « Supprimer mon compte Amis », dans Apparence, efface tout, sauf d'une copie de secours remplacée toutes les 12 heures.
+- Écouter ensemble : pendant que tu écoutes avec des amis, le titre en cours, sa position et les pauses passent par le serveur de Lagon pour que tout le monde reste calé, et les participants les voient. Ils restent en mémoire seulement et sont effacés à la fin de l'écoute.
 
 Sur ton ordinateur
 
@@ -20,6 +49,9 @@ Sur ton ordinateur
 Une question ?
 
 Ouvre un ticket : https://github.com/julgaga/lagon/issues
+
+
+----------------------------------------
 
 
 MIT License

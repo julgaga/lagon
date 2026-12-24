@@ -1,0 +1,486 @@
+Pilih bahasamu
+Kamu bisa menggantinya kapan saja di Tampilan.
+Bahasa
+Lanjut
+Beres!
+Kamu sudah terhubung. Tutup tab ini dan kembali ke Lagon.
+Koneksi ditolak
+Kembali ke Lagon untuk mencoba lagi.
+Tidak ada apa-apa di sini
+Kembali ke Lagon.
+Alamat disalin
+Tidak bisa menyalin, pilih alamatnya secara manual
+Halaman masuk Spotify terbuka di browser. Klik Setuju, lalu Lagon akan kembali sendiri.
+Hubungkan akun Spotify Premium milikmu. Cukup sekali saja.
+Buka lagi halamannya
+Masuk dengan Spotify
+Ganti Client ID
+Pertama kali: Spotify meminta kunci pribadi gratis. Hanya perlu dua menit.
+Buka halaman Spotify. Isi Lagon sebagai nama, tulis deskripsi, lalu centang *Web API* dan *Web Playback SDK*.
+Buka halaman Spotify
+Di *Redirect URIs*, tempel alamat ini, klik Add, lalu simpan.
+Salin
+Salin *Client ID* yang tampil lalu tempel di sini. Halaman masuk terbuka sendiri.
+Beranda
+Cari
+Playlist
+Lagu yang disukai
+Lirik
+Teman
+Ekualiser
+Tampilan
+Halaman-halaman
+Kembali
+Memuat
+Putar {}
+Pratinjau
+Pratinjau {}
+Tambah ke antrean
+Tambah ke playlist
+Kirim ke teman
+Halo
+Selamat malam
+Lagu yang baru kamu dengar akan muncul di sini.
+Playlist kamu
+Baru saja diputar
+Sering diulang bulan ini
+Lagu, artis, album, atau playlist
+Telusuri
+Ketik beberapa huruf untuk mencari di seluruh Spotify.
+Tidak ada hasil. Periksa ejaan atau coba nama artisnya.
+Lagu
+Artis
+Album
+Kamu belum punya playlist di Spotify.
+Coba lagi
+Tampilkan lainnya
+Koleksimu
+Playlist
+Album
+Spotify tidak membagikan isi playlist ini ke aplikasi lain. Kamu tetap bisa memutarnya dengan Putar.
+{} dari {}
+Putar
+Belum ada apa-apa di sini.
+Artis tidak ditemukan
+Artis
+Layak didengar
+Album dan single
+Tidak ada album.
+Edit lirik
+Selaraskan lirik
+Tambah lirik
+Tampilkan lirik?
+Lirik berasal dari LRCLIB, basis data terbuka dan gratis. Judul, artis, album, dan durasi setiap lagu yang kamu putar akan dikirim ke sana.
+Perlu diketahui: aturan Spotify untuk pengembang melarang penambahan lirik dari layanan lain.
+Aktifkan lirik
+Tidak ada musik yang diputar
+Putar lagu dan liriknya akan muncul di sini.
+Lirik tidak selaras
+Instrumental
+Tidak ada lirik, nikmati musiknya.
+Lirik tidak ditemukan
+LRCLIB belum punya lagu ini. Kamu bisa menambahkan liriknya dengan tombol di bawah piringan.
+Lirik tidak tersedia
+Tema diterapkan
+Teks ini bukan tema yang valid
+Tema disalin
+Piringan hitammu
+Gaya piringan
+Warna
+Aksen
+Latar
+Cahaya
+Teks
+Suasana otomatis
+Sampul sebagai latar
+Kaca
+Rona
+Buram
+Efek kaca pembesar
+Sudut membulat
+Teks dan lirik
+Font
+Ukuran lirik
+Kemiringan
+Lirik (LRCLIB)
+Tata letak
+Menu di kanan
+Pemutar di atas
+Visualizer
+Animasi
+Mode ringan (PC lambat)
+CSS kamu
+CSS khusus
+Bagikan tema
+Tema untuk diimpor
+Tempel tema di sini
+Salin temaku
+Terapkan tema ini
+Atur ulang semua
+Akun dan versi
+Periksa pembaruan
+Lihat tur lagi
+Keluar dari Spotify
+Tidak ada
+Shift
+Spasi
+Page Up
+Page Down
+Tambahkan Ctrl atau Alt ke kombinasi
+Pintasan di seluruh Windows
+Sudah dipakai program lain
+Tekan tombolnya…
+Klik lalu ketik kombinasimu. Backspace menghapusnya, Esc membatalkan.
+Status Discord
+Tampilkan yang kudengarkan
+Lagumu muncul di profil saat Discord terbuka di PC ini.
+Selamat datang di Lagon
+Musik Spotify kamu, di aplikasi sesuai seleramu. Mau keliling sebentar, satu menit saja?
+Semua mulai dari sini
+Beranda, pencarian, playlist, artis, dan lagu yang kamu sukai. Sisanya kita lihat sekarang juga.
+Pemutar
+Ia mengikutimu di semua halaman. Tombol + menyimpan lagu ke playlist, dan kamu juga bisa melihat lagu berikutnya, ganti perangkat, atau membuka pemutar mini.
+putar atau jeda
+Piringan dan lirik
+Piringan bergerak mengikuti musik. Lirik berjalan di sampingnya kalau kamu aktifkan.
+layar penuh
+Teman-temanmu
+Kalau kamu mengaktifkan halaman ini, kamu mendapat ID Lagon. Bertukarlah ID dengan teman untuk mengobrol serta saling mengirim lagu, playlist, dan stiker.
+Suaramu
+Pilih preset, seperti Bass kuat atau Gaming, atau geser penggesernya. Setelanmu disimpan di Pribadi.
+Sesuai gayamu
+Piringan atau kaset, warna, kaca, tata letak: semuanya diubah di sini. Di bawah, kamu juga bisa mematikan status Discord yang menunjukkan ke teman apa yang kamu dengarkan.
+Giliranmu
+Dua pintasan untuk diingat. Kamu bisa melihat tur ini lagi di Tampilan.
+menemukan lagu atau tindakan
+Ctrl + Alt + Spasi
+jeda dari aplikasi mana pun
+Tur Lagon
+Lewati
+Ayo mulai
+Selesai
+Berikutnya
+Lewati tur
+Tidak ada yang diputar
+Pilih lagu untuk memulai
+Pemutar musik
+Buka lirik
+Acak
+Sebelumnya
+Jeda
+Mainkan
+Ulangi
+Pengulangan mati
+Ulangi daftar
+Ulangi lagu
+Posisi lagu
+Suka
+Antrean
+Perangkat
+Pemutar mini
+Layar penuh (F11)
+Layar penuh
+Volume
+Selanjutnya
+Antrean kosong. Tambahkan lagu dengan tombol antrean di sebuah daftar.
+Perangkat lain
+Sedang diputar
+Dengarkan di sini
+Dengarkan di
+Tidak ada perangkat. Buka aplikasi Spotify di PC atau ponsel, lalu buka lagi menu ini.
+Kembali ke Lagon
+Windows memblokir pemasangan
+Unduh manual
+Lagon {} sudah siap
+Memasang…
+Perbarui
+Nanti
+Putar atau jeda
+Lagu berikutnya
+Lagu sebelumnya
+Putar acak
+Nyalakan atau matikan
+Ganti mode
+Suka lagu ini
+Tambah atau hapus
+Tambah lagu ini ke playlist
+Lagu saat ini
+Kirim lagu ini ke teman
+Selalu di depan
+Lihat selanjutnya
+Ganti perangkat
+Dengarkan di tempat lain
+Halaman
+Dasar-dasar Lagon
+Tampilan dan setelan
+Lagu · {}
+Palet cepat
+Lagu, artis, tindakan…
+Cari atau jalankan tindakan
+Belum ada. Terus mengetik atau coba kata lain.
+Tanpa nama
+Spotify tidak membuat playlist
+Ditambahkan ke {}
+Sudah diizinkan, pilih playlist
+Buat “{}”
+Playlist pribadi baru
+Kamu belum punya playlist sendiri. Tulis nama untuk membuatnya.
+Tutup
+Perlu satu izin
+Untuk mengubah playlist, Spotify perlu izinmu. Halamannya terbuka di browser, dan cukup sekali saja.
+Buka lagi halaman Spotify
+Izinkan di Spotify
+Cari playlist atau buat baru
+Cari atau buat playlist
+Spotify tidak menampilkan isi playlist ini ke aplikasi lain. Kamu tetap bisa mendengarkannya.
+{} lagu
+{} lagu
+Belum ada isinya.
+dan {} lagu lagi
+dan 1 lagu lagi
+Buka
+Tutup pratinjau
+Lirik tidak bisa disimpan: memori aplikasi penuh
+Lirik disimpan
+Lirikmu dihapus
+Lirik “{}”
+Tempel teks atau tulis, satu frasa per baris. Lalu selaraskan tiap frasa dengan musik memakai Spasi.
+Satu frasa per baris
+Selaraskan dengan Spasi
+Simpan
+Batal
+Hapus
+Dijeda: tekan P untuk lanjut
+Tekan Spasi tepat saat frasa ini dimulai
+Spasi di awal setiap frasa
+{} dari {}
+“{}” tidak sedang diputar lagi
+Putar lagi untuk menyelaraskan dari awal, atau simpan yang sudah selesai.
+← Frasa sebelumnya
+Jeda (P)
+Lanjut (P)
+Mulai ulang
+Simpan saja
+Kembali ke teks
+Netral
+Bass kuat
+Bass ekstrem
+Gaming
+Suara jernih
+Treble jernih
+Rap
+Elektro
+Rock
+Pop
+Akustik
+Malam
+Pribadi
+Mode DJ
+Mati
+Aktif pada musikmu
+Menunggu lagu
+Simpan setelan ini
+Keluar
+Setel ke nol
+Nyalakan ekualiser
+{} hertz
+Kamu mendengarkan di perangkat lain: ekualiser hanya berlaku untuk suara dari Lagon.
+Preset
+Pilih satu pita untuk mulai
+1 pita dipegang
+{} pita dipegang
+Pilih pita atau lepaskan. Tombol ditahan: hanya selama ditekan.
+Naik atau turun. Dengan Shift lebih cepat.
+Potong atau maksimalkan selama ditekan.
+Pilih semua, atau kembali ke setelan awal.
+Esc
+Keluar dan kembalikan setelanmu.
+Klasik
+Berwarna
+Transparan
+Bergambar
+Kaset
+Laguna
+Bara
+Kebun
+Tengah malam
+Embun beku
+Naikkan volume
+Turunkan volume
+Sesi Spotify kamu sudah berakhir, masuk lagi
+Tidak ada perangkat siap: buka aplikasi Spotify, lalu pilih di sini
+“{}” ditambahkan ke antrean
+Pemutar mini hanya ada di aplikasi Windows
+Buka di Spotify
+Lagon sudah versi terbaru
+Tidak bisa memeriksa pembaruan saat ini
+Pembaruan gagal: {}
+Kesalahan pemutar
+Ekualiser dan visualizer memutus suara: keduanya dimatikan, putar lagi lagumu
+Perlu Spotify Premium untuk mendengarkan di sini
+Spotify menolak pemutar, masuk lagi
+Suara tidak bisa keluar dari sini: buka aplikasi Spotify, nanti kukendalikan
+Tanpa nama panggilan
+ID kamu tidak dikenali lagi
+Server tidak menemukan akunmu lagi. Kamu bisa mulai dengan ID baru, tapi temanmu harus ditambahkan ulang.
+Buat ID baru
+Server teman sedang tidur
+Lagon mencoba lagi sendiri. Musikmu tetap jalan.
+Dengarkan bersama teman
+Mengobrol dan saling kirim lagu, playlist, dan stiker. Saat mengaktifkan halaman ini, kamu mendapat ID Lagon untuk diberikan ke teman.
+Aktifkan teman
+Nama panggilan, daftar teman, dan pesanmu akan disimpan di server Lagon, tanpa enkripsi ujung ke ujung. Kamu bisa menghapus semuanya di Tampilan.
+ID Lagon kamu adalah {}. Pilih nama panggilan yang akan dilihat teman.
+Nama panggilanmu
+Pesanmu lewat server Lagon dan disimpan di sana. Pesan tidak dienkripsi ujung ke ujung: jangan tulis hal rahasia.
+ingin menambahkanmu
+Terima
+Terima {}
+Tolak
+Tolak {}
+Permintaan terkirim
+Batalkan permintaan
+Belum ada siapa-siapa. Berikan ID kamu ke teman, atau masukkan ID mereka.
+Pilih seseorang untuk mengobrol dan dikirimi musik.
+Tidak bisa menyalin ID
+Simpan nama panggilan
+Ganti nama panggilan
+Salin ID-ku
+ID disalin!
+Offline, segera mencoba lagi…
+ID teman
+ID teman yang akan ditambahkan
+Tambah
+Tambah teman ini
+Kamu: {}
+Sapa dia!
+Hari ini
+Kemarin
+Online
+Offline
+Opsi
+Hapus teman
+Blokir
+Tutup opsi
+Blokir {}?
+Hapus {}?
+Ya
+Tidak
+Pesan sebelumnya
+Kirim stiker ini
+Pesan pertama? Kirim sapaan.
+Lagu tidak terbaca
+Tidak terkirim. Coba lagi
+Stiker
+Kirim musik
+Tulis pesan
+Pesan
+Kirim
+Musik untuk dikirim
+Lagu, album, playlist
+Cari musik untuk dikirim
+Saat ini
+Tidak ada hasil.
+Tambahkan teman dulu
+Bertukarlah ID di halaman Teman, lalu kalian bisa saling mengirim musik.
+Buka halaman Teman
+Terkirim
+Hapus ID, teman, dan pesanmu?
+Ya, hapus semua
+Hapus akun Teman milikku
+Server teman tidak bisa dihubungi, coba lagi sebentar lagi
+Stiker
+Pesan dari versi Lagon yang lebih baru
+{} ingin menambahkanmu sebagai teman
+{} sekarang temanmu
+Hai
+Suka banget
+Ngakak
+Joget
+Mantap, panas
+Santai
+Kerja bagus
+Pesta
+Apa?!
+Tidur
+Sedih
+Marah
+Stiker ini ada di versi Lagon yang lebih baru
+Kesalahan tidak dikenal
+Spotify tidak bisa dihubungi: {}
+Koneksi ditolak ({}): {}
+Tidak bisa membuka browser: {}
+Spotify menolak: {}
+Terlalu banyak permintaan ke Spotify, coba lagi dalam {} detik
+Spotify {}: tanpa detail
+Brankas Windows tidak terbaca: {}
+Layanan lirik menjawab {}
+Client ID belum diisi
+Proses masuk dihentikan setelah 3 menit
+Spotify tidak memberikan refresh token
+Spotify tidak bisa dihubungi, periksa koneksimu
+Jendela tidak ditemukan
+Aplikasi sudah versi terbaru
+Windows tidak bisa menyimpan ID kamu
+Layanan lirik tidak bisa dihubungi
+Terlalu banyak permintaan lirik, coba lagi satu menit lagi
+Pemutar offline, menghubungkan ulang…
+Tekan putar untuk memulai suara
+Pemutar belum siap
+Pilih nama panggilanmu dulu
+Kalian sudah berteman
+Tidak ada yang punya ID ini, periksa lagi
+Daftar temanmu penuh
+Kalian tidak berteman lagi
+Server Lagon mengalami masalah
+Pelan-pelan! Coba lagi sebentar lagi
+Perlu setidaknya satu huruf
+ID terdiri dari 8 huruf dan angka, seperti 7KQ4-M2XD
+Itu ID kamu sendiri
+ID tidak valid
+Pesan tidak valid
+Pesan ini tidak bisa dikirim
+Sekarang kamu mengikuti {}
+Kamu tidak lagi mengikuti {}
+Berhenti mengikuti {}
+Ikuti {}
+Mengikuti
+Ikuti
+Tidak ada artis dengan nama itu.
+Kamu belum mengikuti siapa pun. Cari artis di atas lalu ikuti: rilisan barunya akan muncul di sini.
+Untuk melihat dan mengubah siapa yang kamu ikuti, Spotify perlu izinmu. Halamannya terbuka di browser, dan cukup sekali saja.
+Cari artis untuk diikuti
+Rilisan baru
+Rilisan artismu dalam tiga bulan terakhir.
+Artis yang kamu ikuti
+Sering kamu dengarkan
+Dengarkan bersama
+Dengan teman, di waktu yang sama
+Mendengarkan bersama hanya di Lagon: kamu sudah keluar
+Undangan terkirim
+Sesi mendengarkan bersama selesai
+{} mendengarkan bersamamu
+{} keluar dari sesi
+{} memutar lagi musiknya
+{} menjeda musik
+{} memilih musik
+{} mengajakmu mendengarkan bersama
+Kalian akan mendengar dan mengatur musik yang sama
+Gabung
+Menunggu temanmu…
+Kalian mendengarkan bersama
+Menyamakan waktu…
+Lagu ini tidak bisa diputar di tempatmu
+Kamu, memimpin musik
+Kamu
+Memimpin musik
+Mendengarkan bersamamu
+Musik yang sama, di saat yang sama, masing-masing dengan akun Spotify Premium sendiri. Semua orang bisa menjeda, melompat ke lagu berikutnya, atau memilih lagu lain.
+Aktifkan dulu halaman Teman.
+Belum ada teman lain yang online.
+Undang
+Keluar dari sesi
+Sesi ini sudah selesai
+Kalian sudah ber-8, sudah penuh
+Lagu ini tidak bisa dibagikan
+Tindakan tidak dikenal

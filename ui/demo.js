@@ -20,8 +20,8 @@
     ["Toits de zinc", "Nora & le Chat", "#39424e", "#e8b04b", "#aab7c4"],
     ["Papier peint", "Studio Violet", "#5b2a86", "#a5e6ba", "#f786aa"],
   ].map(([name, artist, a, b, c], i) => ({
-    id: `al${i}`, uri: `spotify:album:al${i}`, name, type: "album", release_date: `${2018 + i}-05-01`, total_tracks: 5,
-    artists: [{ name: artist, id: `ar${artist.length}`, uri: `spotify:artist:ar${artist.length}` }], images: [{ url: cover(a, b, c, i), width: 640 }],
+    id: `al${i}`, uri: `spotify:album:al${i}`, name, type: "album", release_date: new Date(Date.now() - (i + 1) * 13 * 864e5).toISOString().slice(0, 10), total_tracks: 5,
+    artists: [{ name: artist, id: artist.replace(/\W/g, ""), uri: `spotify:artist:${artist.replace(/\W/g, "")}` }], images: [{ url: cover(a, b, c, i), width: 640 }],
   }));
   const titles = ["Sous la surface", "Dernier métro", "Verre dépoli", "Rien ne presse", "Sel sur la peau"];
   const suffix = ["", " (nuit)", ", encore", " II", " en mer", " lent", " au matin", " bleu"];
@@ -41,7 +41,10 @@
 
   let emit = () => {};
   const state = { index: 0, paused: true, at: performance.now(), position: 14000, shuffle: false, repeat: 0 };
-  const position = () => state.position + (state.paused ? 0 : performance.now() - state.at);
+  // ?retard=ms : le son met un moment a partir, comme avec le vrai lecteur.
+  const late = Number(new URLSearchParams(location.search).get("retard") ?? 0);
+  const position = () => state.position + (state.paused ? 0 : Math.max(0, performance.now() - state.at));
+  window.demoState = () => ({ uri: tracks[state.index].uri, paused: state.paused, position: position() });
   const push = () => {
     const track = tracks[state.index];
     emit("sp-state", { paused: state.paused, position: position(), duration: track.duration_ms, shuffle: state.shuffle, repeat: state.repeat, track });
@@ -49,6 +52,13 @@
   const jump = (index) => Object.assign(state, { index: (index + tracks.length) % tracks.length, position: 0, at: performance.now(), paused: false });
   const pause = (paused) => Object.assign(state, { position: position(), at: performance.now(), paused });
 
+  // Fin du titre : le suivant s'enchaine, sauf si un seul titre a ete demande.
+  setInterval(() => {
+    if (state.paused || position() < tracks[state.index].duration_ms) return;
+    if (state.single) Object.assign(state, { paused: true, position: 0 });
+    else jump(state.index + 1);
+    push();
+  }, 100);
   window.demoPlayer = (send) => {
     emit = send;
     emit("sp-ready", { device_id: "demo" });
@@ -58,6 +68,8 @@
     if (name === "togglePlay") pause(!state.paused);
     if (name === "nextTrack") jump(state.index + 1);
     if (name === "previousTrack") jump(state.index - 1);
+    if (name === "pause") pause(true);
+    if (name === "resume") pause(false);
     if (name === "seek") Object.assign(state, { position: value, at: performance.now() });
     push();
   };
@@ -65,9 +77,12 @@
   const lines = ["La lumière descend sur le quai", "On compte les bateaux qui rentrent", "Tu dis que rien ne presse", "Et la mer te donne raison", "Garde un peu de sel pour demain", "Garde un peu de bleu pour l'hiver", "On n'a pas besoin de carte", "Le courant connaît la maison", "La lumière revient sur le quai"];
   const synced = lines.map((line, i) => `[00:${String(2 + i * 6).padStart(2, "0")}.00] ${line}`).join("\n");
 
+  const followed = new Set(albums.slice(0, 5).map((a) => a.artists[0].uri));
+
   window.demoInvoke = async (command, args) => {
     await new Promise((r) => setTimeout(r, 120));
     if (command === "login" && location.search.includes("wait")) return new Promise(() => {});
+    if (command === "login") window.demoAllowed = true;
     if (command === "restore") return !location.search.includes("login");
     if (command === "version") return "0.3.0";
     if (command === "set_shortcuts") return [];
@@ -102,14 +117,22 @@
     if (path === "/me/player/play") {
       const uri = body?.uris?.[0] ?? body?.offset?.uri;
       const album = albums.findIndex((a) => a.uri === body?.context_uri);
+      state.single = body?.uris?.length === 1;
       jump(uri ? tracks.findIndex((t) => t.uri === uri) : Math.max(album, 0) * 5);
-      push();
+      state.position = body?.position_ms ?? 0;
+      state.at += late;
+      setTimeout(push, late);
       return null;
     }
     if (path === "/me/player/shuffle") { state.shuffle = query.state === "true"; push(); return null; }
     if (path === "/me/player/repeat") { state.repeat = { off: 0, context: 1, track: 2 }[query.state]; push(); return null; }
     if (method === "POST" && location.search.includes("scope")) throw "Spotify 403 : Insufficient client scope";
     if (method === "POST" && path === "/me/playlists") return { id: "neuve" };
+    if (path === "/me/library" && query.uris.includes(":artist:")) {
+      if (location.search.includes("scope") && !window.demoAllowed) throw "Spotify 403 : Insufficient client scope";
+      followed[method === "PUT" ? "add" : "delete"](query.uris);
+      return null;
+    }
     if (method !== "GET") return null;
     if (path === "/me") return { display_name: "Julien", id: "demo" };
     if (path === "/me/playlists") return page(playlists, query);
@@ -118,10 +141,22 @@
     if (path === "/me/player/recently-played") return { items: tracks.filter((_, i) => i % 5 === 0).map((track) => ({ track })) };
     if (path === "/me/player/queue") return { queue: tracks.slice(state.index + 1, state.index + 9) };
     if (path === "/me/player/devices") return { devices: [{ id: "demo", name: "Lagon", type: "Computer", is_active: true }, { id: "tel", name: "Téléphone", type: "Smartphone" }] };
+    const crew = [...new Map(albums.map((a) => [a.artists[0].id, { ...a.artists[0], type: "artist", images: a.images }])).values()];
+    if (path === "/me/following" && location.search.includes("scope") && !window.demoAllowed) throw "Spotify 403 : Insufficient client scope";
+    if (path === "/me/following") {
+      const all = crew.filter((a) => followed.has(a.uri));
+      const from = query.after ? all.findIndex((a) => a.id === query.after) + 1 : 0;
+      const items = all.slice(from, from + 2);
+      const more = from + 2 < all.length;
+      return { artists: { items, next: more ? "x" : null, cursors: { after: more ? items.at(-1).id : null }, total: all.length } };
+    }
+    if (path === "/me/top/artists") return page(crew, query);
+    if (path === "/me/library/contains" && query.uris.includes(":artist:") && location.search.includes("scope") && !window.demoAllowed) throw "Spotify 403 : Insufficient client scope";
+    if (path === "/me/library/contains" && query.uris.includes(":artist:")) return [followed.has(query.uris)];
     if (path === "/me/library/contains") return [true];
     if (path === "/search") {
       if (location.search.includes("slow")) await new Promise((r) => setTimeout(r, Math.max(0, 1600 - query.q.length * 200)));
-      const q = query.q.toLowerCase().replace('artist:', '').replaceAll('"', '');
+      const q = query.q.toLowerCase().replace('artist:', '').replaceAll('"', '').replace(/ year:.*/, '');
       const match = (x) => (x.name + " " + (x.artists?.[0].name ?? "")).toLowerCase().includes(q);
       const people = [...new Map(albums.map((a) => [a.artists[0].id, { ...a.artists[0], type: 'artist', images: a.images }])).values()];
       return { artists: page(people.filter(match), query), tracks: page(tracks.filter(match), query), albums: page(albums.filter(match), query), playlists: page(playlists.filter(match), query) };

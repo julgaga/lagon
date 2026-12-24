@@ -4,9 +4,12 @@ use wasm_bindgen::prelude::Closure;
 
 use crate::{
     api::{self, clock, Card, Kind, Track},
+    artists::{Artists, Follow},
     lrc,
     eq::Equalizer,
     friends::{Erase, Friends},
+    i18n::{self, tf, tr, txt},
+    language,
     player::{disc, Disc},
     peek::Peek,
     search::Finder,
@@ -22,6 +25,7 @@ pub fn Icon(name: &'static str) -> impl IntoView {
         "home" => "<path d='M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/>",
         "search" => "<circle cx='11' cy='11' r='7'/><path d='M20 20l-4-4'/>",
         "library" => "<path d='M5 4v16M10 4v16M14 5l5 14'/>",
+        "artists" => "<rect x='9' y='3' width='6' height='11' rx='3'/><path d='M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7'/>",
         "heart" => "<path class='fill' d='M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z'/>",
         "lyrics" => "<path d='M4 6h16M4 12h11M4 18h14'/>",
         "equalizer" => "<path d='M5 10v4M9 6v12M13 9v6M17 4v16M21 10v4'/>",
@@ -46,6 +50,8 @@ pub fn Icon(name: &'static str) -> impl IntoView {
         "check" => "<path d='m5 12.500 5 5L19.500 7'/>",
         "close" => "<path d='M6 6l12 12M18 6 6 18'/>",
         "more" => "<path d='M5 12v.01M12 12v.01M19 12v.01' stroke-width='3'/>",
+        "headphones" => "<path d='M4 15v-2.500a8 8 0 0 1 16 0V15'/><rect x='3' y='14' width='4.500' height='7' rx='2'/><rect x='16.500' y='14' width='4.500' height='7' rx='2'/>",
+        "globe" => "<circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3q-8 9 0 18 8-9 0-18z'/>",
         "back" => "<path d='m14.500 5-7 7 7 7'/>",
         _ => "",
     };
@@ -54,6 +60,16 @@ pub fn Icon(name: &'static str) -> impl IntoView {
 
 // ---- Connexion ----
 
+/// Page que Lagon affiche dans le navigateur a la fin de la connexion.
+pub fn login_texts() -> Value {
+    json!({
+        "lang": i18n::lang(),
+        "done": [txt("C'est bon !"), txt("Tu es connecté. Tu peux fermer cet onglet et revenir dans Lagon.")],
+        "refused": [txt("Connexion refusée"), txt("Reviens dans Lagon pour réessayer.")],
+        "nothing": [txt("Rien ici"), txt("Reviens dans Lagon.")],
+    })
+}
+
 const REDIRECT: &str = "http://127.0.0.1:8888/callback";
 
 /// Retrouve le Client ID (32 caracteres hexadecimaux) dans un texte colle.
@@ -61,6 +77,12 @@ fn client_id(text: &str) -> Option<String> {
     text.split(|c: char| !c.is_ascii_alphanumeric())
         .find(|word| word.len() == 32 && word.chars().all(|c| c.is_ascii_hexdigit()))
         .map(str::to_lowercase)
+}
+
+/// Texte dont les passages entre etoiles sont en gras.
+fn rich(key: &'static str) -> impl IntoView {
+    let parts = txt(key).split('*').enumerate();
+    parts.map(|(i, part)| if i % 2 == 1 { view! { <b>{part}</b> }.into_any() } else { part.into_any() }).collect_view()
 }
 
 #[component]
@@ -76,7 +98,7 @@ pub fn Login() -> impl IntoView {
         let mine = attempt.get_value();
         busy.set(true);
         spawn_local(async move {
-            let result = api::invoke("login", json!({ "clientId": id })).await;
+            let result = api::invoke("login", json!({ "clientId": id, "texts": login_texts() })).await;
             match result {
                 Ok(_) => {
                     theme::store("clientId", &id);
@@ -101,7 +123,7 @@ pub fn Login() -> impl IntoView {
         }
     });
     let copy = move |_| spawn_local(async move {
-        app.say(if api::copy(REDIRECT).await { "Adresse copiée" } else { "Copie impossible, sélectionne l'adresse à la main" });
+        app.say(if api::copy(REDIRECT).await { txt("Adresse copiée") } else { txt("Copie impossible, sélectionne l'adresse à la main") });
     });
     view! {
         <main class="login">
@@ -111,29 +133,29 @@ pub fn Login() -> impl IntoView {
                 {move || if client.with(Option::is_some) {
                     view! {
                         <p>{move || if busy.get() {
-                            "La page de connexion Spotify est ouverte dans ton navigateur. Clique sur Accepter, Lagon revient tout seul."
+                            txt("La page de connexion Spotify est ouverte dans ton navigateur. Clique sur Accepter, Lagon revient tout seul.")
                         } else {
-                            "Connecte ton compte Spotify Premium. Tu n'auras à le faire qu'une fois."
+                            txt("Connecte ton compte Spotify Premium. Tu n'auras à le faire qu'une fois.")
                         }}</p>
                         <button class="primary" on:click=move |_| connect()>
-                            {move || if busy.get() { "Rouvrir la page" } else { "Se connecter avec Spotify" }}
+                            {move || if busy.get() { txt("Rouvrir la page") } else { txt("Se connecter avec Spotify") }}
                         </button>
-                        <button class="link" on:click=change>"Changer de Client ID"</button>
+                        <button class="link" on:click=change>{txt("Changer de Client ID")}</button>
                     }.into_any()
                 } else {
                     view! {
-                        <p>"Première fois : Spotify demande une clé personnelle, gratuite. Ça prend deux minutes."</p>
+                        <p>{txt("Première fois : Spotify demande une clé personnelle, gratuite. Ça prend deux minutes.")}</p>
                         <ol class="steps">
                             <li>
-                                <span>"Ouvre la page Spotify. Mets Lagon comme nom, une description, et coche " <b>"Web API"</b> " et " <b>"Web Playback SDK"</b> "."</span>
-                                <button class="soft" on:click=dashboard>"Ouvrir la page Spotify"</button>
+                                <span>{rich("Ouvre la page Spotify. Mets Lagon comme nom, une description, et coche *Web API* et *Web Playback SDK*.")}</span>
+                                <button class="soft" on:click=dashboard>{txt("Ouvrir la page Spotify")}</button>
                             </li>
                             <li>
-                                <span>"Dans " <b>"Redirect URIs"</b> ", colle cette adresse, clique sur Add, puis enregistre."</span>
-                                <span class="copy"><code>{REDIRECT}</code><button class="soft" on:click=copy>"Copier"</button></span>
+                                <span>{rich("Dans *Redirect URIs*, colle cette adresse, clique sur Add, puis enregistre.")}</span>
+                                <span class="copy"><code>{REDIRECT}</code><button class="soft" on:click=copy>{txt("Copier")}</button></span>
                             </li>
                             <li>
-                                <label for="client-id">"Copie le " <b>"Client ID"</b> " affiché et colle-le ici. La connexion s'ouvre toute seule."</label>
+                                <label for="client-id">{rich("Copie le *Client ID* affiché et colle-le ici. La connexion s'ouvre toute seule.")}</label>
                                 <input id="client-id" spellcheck="false" autocomplete="off" placeholder="Client ID"
                                     on:input:target=move |ev| if let Some(id) = client_id(&ev.target().value()) {
                                         client.set(Some(id));
@@ -164,35 +186,38 @@ mod tests {
 
 // ---- Navigation ----
 
+pub const ITEMS: [(&str, &str, Route); 9] = [
+    ("home", "Accueil", Route::Home),
+    ("search", "Recherche", Route::Search),
+    ("library", "Playlists", Route::Library),
+    ("artists", "Artistes", Route::Artists),
+    ("heart", "Titres likés", Route::Liked),
+    ("lyrics", "Paroles", Route::Lyrics),
+    ("friends", "Amis", Route::Friends),
+    ("equalizer", "Égaliseur", Route::Equalizer),
+    ("settings", "Apparence", Route::Settings),
+];
+
 #[component]
 pub fn Nav() -> impl IntoView {
     let app = app();
-    const ITEMS: [(&str, &str, Route); 8] = [
-        ("home", "Accueil", Route::Home),
-        ("search", "Recherche", Route::Search),
-        ("library", "Playlists", Route::Library),
-        ("heart", "Titres likés", Route::Liked),
-        ("lyrics", "Paroles", Route::Lyrics),
-        ("friends", "Amis", Route::Friends),
-        ("equalizer", "Égaliseur", Route::Equalizer),
-        ("settings", "Apparence", Route::Settings),
-    ];
     let active = move || {
         let route = match app.route.get() {
             Route::Playlist(_) => Route::Library,
+            Route::Artist(_) => Route::Artists,
             other => other,
         };
         ITEMS.iter().position(|(_, _, r)| *r == route)
     };
     view! {
-        <nav class="nav glass" data-glass="" aria-label="Pages">
+        <nav class="nav glass" data-glass="" aria-label=txt("Pages")>
             <span class="pill" class:hidden=move || active().is_none()
                 style:--at=move || active().unwrap_or(0).to_string()></span>
             {ITEMS.into_iter().enumerate().map(|(i, (icon, label, route))| view! {
                 <button class="nav-item" class:on=move || active() == Some(i)
                     aria-current=move || (active() == Some(i)).then_some("page")
                     on:click=move |_| app.go(route.clone())>
-                    <Icon name=icon/><span>{label}</span>
+                    <Icon name=icon/><span>{txt(label)}</span>
                     {(icon == "friends").then(|| move || Some(app.social.badge()).filter(|n| *n > 0).map(|n| view! { <b class="count">{n.min(99)}</b> }))}
                 </button>
             }).collect_view()}
@@ -215,6 +240,7 @@ pub fn Page() -> impl IntoView {
             Route::Playlist(id) => view! { <Collection source=Source::Playlist(id)/> }.into_any(),
             Route::Album(id) => view! { <Collection source=Source::Album(id)/> }.into_any(),
             Route::Artist(id) => view! { <Artist id/> }.into_any(),
+            Route::Artists => view! { <Artists/> }.into_any(),
             Route::Lyrics => view! { <Lyrics/> }.into_any(),
             Route::Equalizer => view! { <Equalizer/> }.into_any(),
             Route::Friends => view! { <Friends/> }.into_any(),
@@ -223,7 +249,7 @@ pub fn Page() -> impl IntoView {
         view! {
             <main class="page" class:page-lyrics=lyrics class:page-friends=friends>
                 {app.can_go_back().then(|| view! {
-                    <button class="icon back" title="Retour" aria-label="Retour" on:click=move |_| app.back()><Icon name="back"/></button>
+                    <button class="icon back" title=txt("Retour") aria-label=txt("Retour") on:click=move |_| app.back()><Icon name="back"/></button>
                 })}
                 {content}
             </main>
@@ -238,11 +264,11 @@ pub fn failure(error: String) -> AnyView {
         app().fail(error);
         return ().into_any();
     }
-    view! { <p class="muted notice">{error}</p> }.into_any()
+    view! { <p class="muted notice">{tr(&error)}</p> }.into_any()
 }
 
 pub fn waiting() -> AnyView {
-    view! { <div class="waiting" aria-label="Chargement"><i></i><i></i><i></i></div> }.into_any()
+    view! { <div class="waiting" aria-label=txt("Chargement")><i></i><i></i><i></i></div> }.into_any()
 }
 
 /// Pochette d'ou le vinyle glisse au survol.
@@ -252,7 +278,7 @@ fn Sleeve(card: Card, index: usize) -> impl IntoView {
     let route = card.route();
     let artist = card.kind == Kind::Artist;
     let uri = card.uri.clone();
-    let label = format!("Écouter {}", card.name);
+    let label = tf("Écouter {}", &[&card.name]);
     let seen = card.clone();
     view! {
         <article class="sleeve rise" class:round=artist style:--i=index.min(14).to_string()>
@@ -261,7 +287,7 @@ fn Sleeve(card: Card, index: usize) -> impl IntoView {
                 <img src=card.cover alt="" loading="lazy"/>
                 <button class="sleeve-play" aria-label=label on:click=move |_| app.play_context(uri.clone(), None)><Icon name="play"/></button>
                 {(!artist).then(|| view! {
-                    <button class="sleeve-peek" title="Aperçu" aria-label=format!("Aperçu de {}", seen.name)
+                    <button class="sleeve-peek" title=txt("Aperçu") aria-label=tf("Aperçu de {}", &[&seen.name])
                         on:click=move |_| app.peek.set(Some(Peek { card: seen.clone(), extract: None }))><Icon name="eye"/></button>
                 })}
             </div>
@@ -272,7 +298,7 @@ fn Sleeve(card: Card, index: usize) -> impl IntoView {
     }
 }
 
-fn sleeves(cards: Vec<Card>) -> impl IntoView {
+pub fn sleeves(cards: Vec<Card>) -> impl IntoView {
     view! {
         <div class="grid">
             {cards.into_iter().enumerate().map(|(index, card)| view! { <Sleeve card index/> }).collect_view()}
@@ -306,7 +332,7 @@ fn Row(track: Track, index: usize, #[prop(into)] play: Callback<usize>) -> impl 
     view! {
         <div class="row rise" class:on=current style:--i=index.min(14).to_string()>
             <div class="row-main">
-                <button class="row-play" aria-label=format!("Écouter {}", track.name) on:click=move |_| play.run(index)>
+                <button class="row-play" aria-label=tf("Écouter {}", &[&track.name]) on:click=move |_| play.run(index)>
                 <span class="row-number">
                     {move || if current.get() {
                         view! { <span class="bars" class:paused=move || !app.playing.get()><i></i><i></i><i></i></span> }.into_any()
@@ -323,9 +349,9 @@ fn Row(track: Track, index: usize, #[prop(into)] play: Callback<usize>) -> impl 
             </div>
             <button class="row-album" on:click=move |_| app.go(album.clone())>{track.album}</button>
             <time>{clock(track.duration)}</time>
-            <button class="icon" title="Ajouter à la file" aria-label="Ajouter à la file" on:click=move |_| app.enqueue(queued.clone())><Icon name="queue"/></button>
-            <button class="icon" title="Ajouter à une playlist" aria-label="Ajouter à une playlist" on:click=move |_| app.adding.set(Some(added.clone()))><Icon name="add"/></button>
-            <button class="icon" title="Envoyer à un ami" aria-label="Envoyer à un ami" on:click=move |_| app.social.sharing.set(Some(Shared::Track(shared.clone())))><Icon name="send"/></button>
+            <button class="icon" title=txt("Ajouter à la file") aria-label=txt("Ajouter à la file") on:click=move |_| app.enqueue(queued.clone())><Icon name="queue"/></button>
+            <button class="icon" title=txt("Ajouter à une playlist") aria-label=txt("Ajouter à une playlist") on:click=move |_| app.adding.set(Some(added.clone()))><Icon name="add"/></button>
+            <button class="icon" title=txt("Envoyer à un ami") aria-label=txt("Envoyer à un ami") on:click=move |_| app.social.sharing.set(Some(Shared::Track(shared.clone())))><Icon name="send"/></button>
         </div>
     }
 }
@@ -352,8 +378,8 @@ fn Home() -> impl IntoView {
     let top = LocalResource::new(|| async { api::get("/me/top/tracks", &[("limit", "10".into()), ("time_range", "short_term".into())]).await });
     let hour = js_sys::Date::new_0().get_hours();
     let hello = match hour {
-        5..=17 => "Bonjour",
-        _ => "Bonsoir",
+        5..=17 => txt("Bonjour"),
+        _ => txt("Bonsoir"),
     };
     let quick = move || recent.get().map(|result| match result {
         Err(e) => failure(e),
@@ -363,7 +389,7 @@ fn Home() -> impl IntoView {
             tracks.retain(|t| seen.insert(t.uri.clone()));
             tracks.truncate(6);
             if tracks.is_empty() {
-                return view! { <p class="muted">"Tes dernières écoutes s'afficheront ici."</p> }.into_any();
+                return view! { <p class="muted">{txt("Tes dernières écoutes s'afficheront ici.")}</p> }.into_any();
             }
             let list = StoredValue::new(tracks.clone());
             view! {
@@ -381,7 +407,7 @@ fn Home() -> impl IntoView {
     view! {
         <h1 class="title">{hello}</h1>
         {move || quick().unwrap_or_else(waiting)}
-        <h2>"Tes playlists"</h2>
+        <h2>{txt("Tes playlists")}</h2>
         {move || playlists.get().map_or_else(waiting, |r| match r {
             Ok(v) => sleeves(Card::list(&v["items"])).into_any(),
             Err(e) => failure(e),
@@ -392,9 +418,9 @@ fn Home() -> impl IntoView {
             let mut seen = std::collections::HashSet::new();
             albums.retain(|a| seen.insert(a.id.clone()));
             albums.truncate(10);
-            (!albums.is_empty()).then(|| view! { <h2>"Écoutés récemment"</h2> {sleeves(albums)} })
+            (!albums.is_empty()).then(|| view! { <h2>{txt("Écoutés récemment")}</h2> {sleeves(albums)} })
         })}
-        <h2>"En boucle ce mois-ci"</h2>
+        <h2>{txt("En boucle ce mois-ci")}</h2>
         {move || top.get().map_or_else(waiting, |r| match r {
             Ok(v) => rows(Track::list(&v["items"])).into_any(),
             Err(e) => failure(e),
@@ -417,14 +443,14 @@ fn Search() -> impl IntoView {
     view! {
         <label class="search">
             <Icon name="search"/>
-            <input node_ref=field type="search" placeholder="Titre, artiste, album ou playlist" aria-label="Rechercher"
+            <input node_ref=field type="search" placeholder=txt("Titre, artiste, album ou playlist") aria-label=txt("Rechercher")
                 spellcheck="false" maxlength="200" prop:value=app.query
                 on:input:target=move |ev| app.query.set(ev.target().value())/>
         </label>
         <div class="found" class:stale=busy aria-busy=move || busy.get().to_string()>
         {move || match results.get() {
             None if busy.get() => waiting(),
-            None => view! { <p class="muted notice">"Tape quelques lettres pour chercher dans tout Spotify."</p> }.into_any(),
+            None => view! { <p class="muted notice">{txt("Tape quelques lettres pour chercher dans tout Spotify.")}</p> }.into_any(),
             Some(Err(e)) => failure(e),
             Some(Ok(v)) => {
                 let tracks = Track::list(&v["tracks"]["items"]);
@@ -433,13 +459,13 @@ fn Search() -> impl IntoView {
                 let mut artists = Card::list(&v["artists"]["items"]);
                 artists.truncate(6);
                 if tracks.is_empty() && artists.is_empty() && albums.is_empty() && playlists.is_empty() {
-                    return view! { <p class="muted notice">"Aucun résultat. Vérifie l'orthographe ou essaie le nom de l'artiste."</p> }.into_any();
+                    return view! { <p class="muted notice">{txt("Aucun résultat. Vérifie l'orthographe ou essaie le nom de l'artiste.")}</p> }.into_any();
                 }
                 view! {
-                    {(!tracks.is_empty()).then(|| view! { <h2>"Titres"</h2> {rows(tracks)} })}
-                    {(!artists.is_empty()).then(|| view! { <h2>"Artistes"</h2> {sleeves(artists)} })}
-                    {(!albums.is_empty()).then(|| view! { <h2>"Albums"</h2> {sleeves(albums)} })}
-                    {(!playlists.is_empty()).then(|| view! { <h2>"Playlists"</h2> {sleeves(playlists)} })}
+                    {(!tracks.is_empty()).then(|| view! { <h2>{txt("Titres")}</h2> {rows(tracks)} })}
+                    {(!artists.is_empty()).then(|| view! { <h2>{txt("Artistes")}</h2> {sleeves(artists)} })}
+                    {(!albums.is_empty()).then(|| view! { <h2>{txt("Albums")}</h2> {sleeves(albums)} })}
+                    {(!playlists.is_empty()).then(|| view! { <h2>{txt("Playlists")}</h2> {sleeves(playlists)} })}
                 }.into_any()
             }
         }}
@@ -456,9 +482,9 @@ fn Library() -> impl IntoView {
         Ok((Card::list(&v["items"]), next(&v)))
     });
     view! {
-        <h1 class="title">"Playlists"</h1>
+        <h1 class="title">{txt("Playlists")}</h1>
         {move || sleeves(pages.items.get())}
-        {pages.footer("Tu n'as pas encore de playlist sur Spotify.")}
+        {pages.footer(txt("Tu n'as pas encore de playlist sur Spotify."))}
     }
 }
 
@@ -523,11 +549,11 @@ impl<T: Clone + Send + Sync + 'static> Pages<T> {
             if let Some(e) = self.error.get() {
                 return view! {
                     {failure(e)}
-                    <button class="soft" on:click=move |_| self.load.run(())>"Réessayer"</button>
+                    <button class="soft" on:click=move |_| self.load.run(())>{txt("Réessayer")}</button>
                 }.into_any();
             }
             if self.next.get().is_some() {
-                return view! { <button class="soft" on:click=move |_| self.load.run(())>"Afficher la suite"</button> }.into_any();
+                return view! { <button class="soft" on:click=move |_| self.load.run(())>{txt("Afficher la suite")}</button> }.into_any();
             }
             self.items.read().is_empty().then(|| view! { <p class="muted notice">{empty}</p> }).into_any()
         }
@@ -553,9 +579,9 @@ fn Collection(source: Source) -> impl IntoView {
     let app = app();
     let header = RwSignal::new(None::<Card>);
     let kind = match &source {
-        Source::Liked => "Ta collection",
-        Source::Playlist(_) => "Playlist",
-        Source::Album(_) => "Album",
+        Source::Liked => txt("Ta collection"),
+        Source::Playlist(_) => txt("Playlist"),
+        Source::Album(_) => txt("Album"),
     };
     if source == Source::Liked {
         header.set(Some(Card {
@@ -563,7 +589,7 @@ fn Collection(source: Source) -> impl IntoView {
             people: Vec::new(),
             id: String::new(),
             uri: String::new(),
-            name: "Titres likés".into(),
+            name: txt("Titres likés").into(),
             sub: String::new(),
             cover: String::new(),
         }));
@@ -592,7 +618,7 @@ fn Collection(source: Source) -> impl IntoView {
                     let path = format!("/playlists/{id}/items");
                     let v = api::get(&path, &[("limit", "100".into()), at]).await.map_err(|e| {
                         if e.contains("Spotify 404") || e.contains("Spotify 403") {
-                            "Spotify ne partage pas le contenu de cette playlist avec les autres applis. Tu peux quand même la lancer avec Écouter.".into()
+                            txt("Spotify ne partage pas le contenu de cette playlist avec les autres applis. Tu peux quand même la lancer avec Écouter.").into()
                         } else {
                             e
                         }
@@ -648,14 +674,19 @@ fn Collection(source: Source) -> impl IntoView {
                 </div>
                 <div>
                     <p class="muted hero-by">
-                        {if card.sub.is_empty() { kind.to_string() } else { format!("{kind} de ") }}
-                        {if card.people.is_empty() { card.sub.into_any() } else { view! { <People list=card.people/> }.into_any() }}
+                        {if card.sub.is_empty() { kind.into_any() } else {
+                            // Les noms d'artistes sont des liens : on coupe la phrase autour.
+                            let by = tf("{} de {}", &[&kind, &'\0']);
+                            let (before, after) = by.split_once('\0').unwrap_or((&by, ""));
+                            let who = if card.people.is_empty() { card.sub.into_any() } else { view! { <People list=card.people/> }.into_any() };
+                            view! { {before.to_string()}{who}{after.to_string()} }.into_any()
+                        }}
                     </p>
                     <h1 class="title">{card.name}</h1>
                     <div class="hero-actions">
-                        <button class="primary" on:click=start><Icon name="play"/>"Écouter"</button>
+                        <button class="primary" on:click=start><Icon name="play"/>{txt("Écouter")}</button>
                         {(!liked).then(|| view! {
-                            <button class="icon" title="Envoyer à un ami" aria-label="Envoyer à un ami"
+                            <button class="icon" title=txt("Envoyer à un ami") aria-label=txt("Envoyer à un ami")
                                 on:click=move |_| app.social.sharing.set(header.get_untracked().map(Shared::List))><Icon name="send"/></button>
                         })}
                     </div>
@@ -667,7 +698,7 @@ fn Collection(source: Source) -> impl IntoView {
                 <Row track index play/>
             </For>
         </div>
-        {pages.footer("Rien ici pour l'instant.")}
+        {pages.footer(txt("Rien ici pour l'instant."))}
     }
 }
 
@@ -697,25 +728,29 @@ fn Artist(id: String) -> impl IntoView {
     view! {
         {move || artist.get().map_or_else(waiting, |r| match r.map(|v| Card::parse(&v)) {
             Err(e) => failure(e),
-            Ok(None) => failure("Artiste introuvable".into()),
+            Ok(None) => failure(txt("Artiste introuvable").into()),
             Ok(Some(card)) => {
                 let uri = card.uri.clone();
+                let fan = card.clone();
                 view! {
                     <header class="hero artist rise">
                         <div class="hero-art"><img src=card.cover alt=""/></div>
                         <div>
-                            <p class="muted">"Artiste"</p>
+                            <p class="muted">{txt("Artiste")}</p>
                             <h1 class="title">{card.name}</h1>
-                            <button class="primary" on:click=move |_| app.play_context(uri.clone(), None)><Icon name="play"/>"Écouter"</button>
+                            <div class="hero-actions">
+                                <button class="primary" on:click=move |_| app.play_context(uri.clone(), None)><Icon name="play"/>{txt("Écouter")}</button>
+                                <Follow artist=fan/>
+                            </div>
                         </div>
                     </header>
                 }.into_any()
             }
         })}
-        {move || songs.get().and_then(Result::ok).filter(|l| !l.is_empty()).map(|list| view! { <h2>"À écouter"</h2> {rows(list)} })}
-        <h2>"Albums et singles"</h2>
+        {move || songs.get().and_then(Result::ok).filter(|l| !l.is_empty()).map(|list| view! { <h2>{txt("À écouter")}</h2> {rows(list)} })}
+        <h2>{txt("Albums et singles")}</h2>
         {move || sleeves(albums.items.get())}
-        {albums.footer("Aucun album disponible.")}
+        {albums.footer(txt("Aucun album disponible."))}
     }
 }
 
@@ -750,9 +785,9 @@ fn Lyrics() -> impl IntoView {
         }
         app.words.with(|w| match w {
             Words::Loading => None,
-            Words::Synced(_) => Some("Modifier les paroles"),
-            Words::Plain(_) => Some("Caler les paroles"),
-            _ => Some("Ajouter les paroles"),
+            Words::Synced(_) => Some(txt("Modifier les paroles")),
+            Words::Plain(_) => Some(txt("Caler les paroles")),
+            _ => Some(txt("Ajouter les paroles")),
         })
     };
     let message = |title: &'static str, text: String| {
@@ -772,21 +807,21 @@ fn Lyrics() -> impl IntoView {
                 if !app.words_on.get() && app.words.with(|w| *w == Words::Off) {
                     return view! {
                         <div class="words-note rise">
-                            <h2>"Afficher les paroles ?"</h2>
-                            <p class="muted">"Elles viennent de LRCLIB, une base ouverte et gratuite. Le titre, l'artiste, l'album et la durée de chaque morceau écouté lui seront envoyés."</p>
-                            <p class="muted">"À savoir : les règles de Spotify pour les développeurs interdisent d'ajouter des paroles venues d'un autre service."</p>
-                            <button class="primary" on:click=enable>"Activer les paroles"</button>
+                            <h2>{txt("Afficher les paroles ?")}</h2>
+                            <p class="muted">{txt("Elles viennent de LRCLIB, une base ouverte et gratuite. Le titre, l'artiste, l'album et la durée de chaque morceau écouté lui seront envoyés.")}</p>
+                            <p class="muted">{txt("À savoir : les règles de Spotify pour les développeurs interdisent d'ajouter des paroles venues d'un autre service.")}</p>
+                            <button class="primary" on:click=enable>{txt("Activer les paroles")}</button>
                         </div>
                     }.into_any();
                 }
                 match app.words.get() {
-                    Words::Off => message("Aucune musique en cours", "Lance un titre et ses paroles s'afficheront ici.".into()),
+                    Words::Off => message(txt("Aucune musique en cours"), txt("Lance un titre et ses paroles s'afficheront ici.").into()),
                     Words::Loading => waiting(),
                     Words::Synced(lines) => view! { <Synced lines/> }.into_any(),
-                    Words::Plain(text) => view! { <div class="words plain"><p class="muted">"Paroles non synchronisées"</p><p>{text}</p></div> }.into_any(),
-                    Words::Instrumental => message("Instrumental", "Pas de paroles, profite de la musique.".into()),
-                    Words::Missing => message("Paroles introuvables", "LRCLIB n'a pas encore ce titre. Tu peux ajouter ses paroles avec le bouton sous le disque.".into()),
-                    Words::Failed(e) => message("Paroles indisponibles", e),
+                    Words::Plain(text) => view! { <div class="words plain"><p class="muted">{txt("Paroles non synchronisées")}</p><p>{text}</p></div> }.into_any(),
+                    Words::Instrumental => message(txt("Instrumental"), txt("Pas de paroles, profite de la musique.").into()),
+                    Words::Missing => message(txt("Paroles introuvables"), txt("LRCLIB n'a pas encore ce titre. Tu peux ajouter ses paroles avec le bouton sous le disque.").into()),
+                    Words::Failed(e) => message(txt("Paroles indisponibles"), tr(&e)),
                 }
             }}
         </section>
@@ -894,21 +929,23 @@ fn Settings() -> impl IntoView {
     let import = move |_| match serde_json::from_str::<Theme>(&shared.get_untracked()) {
         Ok(new) => {
             theme.set(new);
-            app.say("Thème appliqué");
+            app.say(txt("Thème appliqué"));
         }
-        Err(_) => app.say("Ce texte n'est pas un thème valide"),
+        Err(_) => app.say(txt("Ce texte n'est pas un thème valide")),
     };
     let export = move |_| {
         let text = theme.with_untracked(|t| serde_json::to_string(t).unwrap_or_default());
         let _ = window().navigator().clipboard().write_text(&text);
         shared.set(text);
-        app.say("Thème copié");
+        app.say(txt("Thème copié"));
     };
     let logout = move |_| {
         spawn_local(async move {
             api::stop_player();
             match api::invoke("logout", json!({})).await {
                 Ok(_) => {
+                    app.together.leave(app);
+                    app.fans.reset();
                     app.track.set(None);
                     app.playing.set(false);
                     app.logged.set(Some(false));
@@ -918,7 +955,10 @@ fn Settings() -> impl IntoView {
         });
     };
     view! {
-        <h1 class="title">"Apparence"</h1>
+        <header class="settings-head">
+            <h1 class="title">{txt("Apparence")}</h1>
+            <language::Selector/>
+        </header>
         <div class="presets">
             {PRESETS.into_iter().enumerate().map(|(i, (name, accent, back, glow, ink))| view! {
                 <button class="preset tilt rise" style:--i=i.to_string()
@@ -927,53 +967,53 @@ fn Settings() -> impl IntoView {
                     on:click=move |_| theme.update(|t| {
                         t.accent = accent.into(); t.back = back.into(); t.glow = glow.into(); t.ink = ink.into(); t.auto = false;
                     })>
-                    {name}
+                    {txt(name)}
                 </button>
             }).collect_view()}
         </div>
-        <h2>"Ton vinyle"</h2>
-        <div class="vinyls" role="radiogroup" aria-label="Style de vinyle">
+        <h2>{txt("Ton vinyle")}</h2>
+        <div class="vinyls" role="radiogroup" aria-label=txt("Style de vinyle")>
             {VINYLS.into_iter().enumerate().map(|(i, (key, name))| view! {
                 <button class="vinyl rise" style:--i=i.to_string() role="radio"
                     aria-checked=move || theme.with(|t| t.vinyl == key).to_string()
                     class:on=move || theme.with(|t| t.vinyl == key)
                     on:click=move |_| theme.update(|t| t.vinyl = key.into())>
                     {disc(key, true, || true)}
-                    {name}
+                    {txt(name)}
                 </button>
             }).collect_view()}
         </div>
         <div class="settings">
             <section class="rise" style:--i="1">
-                <h2>"Couleurs"</h2>
-                <Color label="Accent" get=|t| t.accent.clone() set=|t, v| t.accent = v/>
-                <Color label="Fond" get=|t| t.back.clone() set=|t, v| t.back = v/>
-                <Color label="Lueur" get=|t| t.glow.clone() set=|t, v| t.glow = v/>
-                <Color label="Texte" get=|t| t.ink.clone() set=|t, v| t.ink = v/>
-                <Switch label="Ambiance automatique" get=|t| t.auto set=|t, v| t.auto = v/>
-                <Switch label="Pochette en fond" get=|t| t.cover set=|t, v| t.cover = v/>
+                <h2>{txt("Couleurs")}</h2>
+                <Color label=txt("Accent") get=|t| t.accent.clone() set=|t, v| t.accent = v/>
+                <Color label=txt("Fond") get=|t| t.back.clone() set=|t, v| t.back = v/>
+                <Color label=txt("Lueur") get=|t| t.glow.clone() set=|t, v| t.glow = v/>
+                <Color label=txt("Texte") get=|t| t.ink.clone() set=|t, v| t.ink = v/>
+                <Switch label=txt("Ambiance automatique") get=|t| t.auto set=|t, v| t.auto = v/>
+                <Switch label=txt("Pochette en fond") get=|t| t.cover set=|t, v| t.cover = v/>
             </section>
             <section class="rise" style:--i="2">
-                <h2>"Verre"</h2>
-                <Slider label="Teinte" min=0.0 max=40.0 step=1.0 get=|t| t.glass set=|t, v| t.glass = v/>
-                <Slider label="Flou" min=0.0 max=54.0 step=1.0 get=|t| t.blur set=|t, v| t.blur = v/>
-                <Slider label="Effet loupe" min=0.0 max=140.0 step=5.0 get=|t| t.refraction set=|t, v| t.refraction = v/>
-                <Slider label="Arrondi" min=0.0 max=43.0 step=1.0 get=|t| t.radius set=|t, v| t.radius = v/>
+                <h2>{txt("Verre")}</h2>
+                <Slider label=txt("Teinte") min=0.0 max=40.0 step=1.0 get=|t| t.glass set=|t, v| t.glass = v/>
+                <Slider label=txt("Flou") min=0.0 max=54.0 step=1.0 get=|t| t.blur set=|t, v| t.blur = v/>
+                <Slider label=txt("Effet loupe") min=0.0 max=140.0 step=5.0 get=|t| t.refraction set=|t, v| t.refraction = v/>
+                <Slider label=txt("Arrondi") min=0.0 max=43.0 step=1.0 get=|t| t.radius set=|t, v| t.radius = v/>
             </section>
             <section class="rise" style:--i="3">
-                <h2>"Texte et paroles"</h2>
+                <h2>{txt("Texte et paroles")}</h2>
                 <label class="setting">
-                    <span>"Police"</span>
+                    <span>{txt("Police")}</span>
                     <select on:change:target=move |ev| theme.update(|t| t.font = ev.target().value())>
                         {FONTS.into_iter().map(|(name, value)| view! {
                             <option value=value selected=move || theme.with(|t| t.font == value)>{name}</option>
                         }).collect_view()}
                     </select>
                 </label>
-                <Slider label="Taille des paroles" min=20.0 max=60.0 step=1.0 get=|t| t.lyric set=|t, v| t.lyric = v/>
-                <Slider label="Inclinaison" min=0.0 max=4.0 step=0.1 get=|t| t.tilt set=|t, v| t.tilt = v/>
+                <Slider label=txt("Taille des paroles") min=20.0 max=60.0 step=1.0 get=|t| t.lyric set=|t, v| t.lyric = v/>
+                <Slider label=txt("Inclinaison") min=0.0 max=4.0 step=0.1 get=|t| t.tilt set=|t, v| t.tilt = v/>
                 <label class="setting switch">
-                    <span>"Paroles (LRCLIB)"</span>
+                    <span>{txt("Paroles (LRCLIB)")}</span>
                     <input type="checkbox" role="switch" prop:checked=app.words_on on:change:target=move |ev| {
                         let on = ev.target().checked();
                         theme::store("lyrics", if on { "1" } else { "0" });
@@ -982,40 +1022,40 @@ fn Settings() -> impl IntoView {
                 </label>
             </section>
             <section class="rise" style:--i="4">
-                <h2>"Disposition"</h2>
-                <Switch label="Menu à droite" get=|t| t.nav_right set=|t, v| t.nav_right = v/>
-                <Switch label="Lecteur en haut" get=|t| t.player_top set=|t, v| t.player_top = v/>
+                <h2>{txt("Disposition")}</h2>
+                <Switch label=txt("Menu à droite") get=|t| t.nav_right set=|t, v| t.nav_right = v/>
+                <Switch label=txt("Lecteur en haut") get=|t| t.player_top set=|t, v| t.player_top = v/>
                 <label class="setting switch">
-                    <span>"Visualiseur"</span>
+                    <span>{txt("Visualiseur")}</span>
                     <input type="checkbox" role="switch" prop:checked=app.visual on:change:target=move |ev| app.set_visual(ev.target().checked())/>
                 </label>
-                <Switch label="Animations" get=|t| t.motion set=|t, v| t.motion = v/>
-                <Switch label="Mode léger (PC lent)" get=|t| t.light set=|t, v| t.light = v/>
+                <Switch label=txt("Animations") get=|t| t.motion set=|t, v| t.motion = v/>
+                <Switch label=txt("Mode léger (PC lent)") get=|t| t.light set=|t, v| t.light = v/>
             </section>
             <Shortcuts/>
             <DiscordStatus/>
             <section class="wide rise" style:--i="5">
-                <h2>"Ton CSS"</h2>
-                <textarea rows="6" spellcheck="false" aria-label="CSS personnalisé" placeholder=".player { border-radius: 0 }"
+                <h2>{txt("Ton CSS")}</h2>
+                <textarea rows="6" spellcheck="false" aria-label=txt("CSS personnalisé") placeholder=".player { border-radius: 0 }"
                     prop:value=move || theme.with(|t| t.css.clone())
                     on:input:target=move |ev| theme.update(|t| t.css = ev.target().value())></textarea>
             </section>
             <section class="wide rise" style:--i="6">
-                <h2>"Partager un thème"</h2>
-                <textarea rows="3" spellcheck="false" aria-label="Thème à importer" placeholder="Colle un thème ici"
+                <h2>{txt("Partager un thème")}</h2>
+                <textarea rows="3" spellcheck="false" aria-label=txt("Thème à importer") placeholder=txt("Colle un thème ici")
                     prop:value=shared on:input:target=move |ev| shared.set(ev.target().value())></textarea>
                 <div class="actions">
-                    <button class="soft" on:click=export>"Copier mon thème"</button>
-                    <button class="soft" on:click=import>"Appliquer ce thème"</button>
-                    <button class="soft" on:click=move |_| theme.set(Theme::default())>"Tout réinitialiser"</button>
+                    <button class="soft" on:click=export>{txt("Copier mon thème")}</button>
+                    <button class="soft" on:click=import>{txt("Appliquer ce thème")}</button>
+                    <button class="soft" on:click=move |_| theme.set(Theme::default())>{txt("Tout réinitialiser")}</button>
                 </div>
             </section>
             <section class="wide rise" style:--i="7">
-                <h2>"Compte et version"</h2>
+                <h2>{txt("Compte et version")}</h2>
                 <div class="actions">
-                    <button class="soft" on:click=move |_| app.check_update(true)>"Chercher une mise à jour"</button>
-                    <button class="soft" on:click=move |_| app.tour.set(true)>"Revoir la visite"</button>
-                    <button class="soft" on:click=logout>"Se déconnecter de Spotify"</button>
+                    <button class="soft" on:click=move |_| app.check_update(true)>{txt("Chercher une mise à jour")}</button>
+                    <button class="soft" on:click=move |_| app.tour.set(true)>{txt("Revoir la visite")}</button>
+                    <button class="soft" on:click=logout>{txt("Se déconnecter de Spotify")}</button>
                     <Erase/>
                 </div>
                 <p class="muted version">"Lagon " {move || version.get()}</p>
@@ -1027,19 +1067,19 @@ fn Settings() -> impl IntoView {
 /// `Control+Alt+KeyN` devient `Ctrl + Alt + N`.
 fn readable(keys: &str) -> String {
     if keys.is_empty() {
-        return "Aucun".into();
+        return txt("Aucun").into();
     }
     let name = |part: &str| match part {
         "Control" => "Ctrl".to_string(),
-        "Shift" => "Maj".to_string(),
+        "Shift" => txt("Maj").to_string(),
         "Super" => "Win".to_string(),
-        "Space" => "Espace".to_string(),
+        "Space" => txt("Espace").to_string(),
         "ArrowUp" => "↑".to_string(),
         "ArrowDown" => "↓".to_string(),
         "ArrowLeft" => "←".to_string(),
         "ArrowRight" => "→".to_string(),
-        "PageUp" => "Page haut".to_string(),
-        "PageDown" => "Page bas".to_string(),
+        "PageUp" => txt("Page haut").to_string(),
+        "PageDown" => txt("Page bas").to_string(),
         other => other.trim_start_matches("Key").trim_start_matches("Digit").to_string(),
     };
     keys.split('+').map(name).collect::<Vec<_>>().join(" + ")
@@ -1076,26 +1116,26 @@ fn Shortcuts() -> impl IntoView {
         }
         // Une lettre seule serait volee a tous les autres logiciels.
         if !event.ctrl_key() && !event.alt_key() {
-            return app.say("Ajoute Ctrl ou Alt à la combinaison");
+            return app.say(txt("Ajoute Ctrl ou Alt à la combinaison"));
         }
         keys.push(code);
         set(keys.join("+"));
     };
     view! {
         <section class="rise" style:--i="4">
-            <h2>"Raccourcis partout dans Windows"</h2>
+            <h2>{txt("Raccourcis partout dans Windows")}</h2>
             {SHORTCUTS.into_iter().enumerate().map(|(i, (action, label, _))| view! {
                 <div class="setting color">
-                    <span>{label}
-                        {move || app.refused.read().iter().any(|a| a == action).then(|| view! { <small>"Déjà pris par un autre logiciel"</small> })}
+                    <span>{txt(label)}
+                        {move || app.refused.read().iter().any(|a| a == action).then(|| view! { <small>{txt("Déjà pris par un autre logiciel")}</small> })}
                     </span>
                     <button class="soft keys" class:recording=move || recording.get() == Some(i)
                         on:click=move |_| recording.set(Some(i)) on:keydown=press on:blur=move |_| recording.set(None)>
-                        {move || if recording.get() == Some(i) { "Appuie sur les touches…".to_string() } else { app.shortcuts.with(|l| readable(&l[i].1)) }}
+                        {move || if recording.get() == Some(i) { txt("Appuie sur les touches…").to_string() } else { app.shortcuts.with(|l| readable(&l[i].1)) }}
                     </button>
                 </div>
             }).collect_view()}
-            <p class="muted hint">"Clique puis tape ta combinaison. Retour arrière la supprime, Échap annule."</p>
+            <p class="muted hint">{txt("Clique puis tape ta combinaison. Retour arrière la supprime, Échap annule.")}</p>
         </section>
     }
 }
@@ -1105,16 +1145,16 @@ fn DiscordStatus() -> impl IntoView {
     let app = app();
     view! {
         <section class="rise" style:--i="4">
-            <h2>"Statut Discord"</h2>
+            <h2>{txt("Statut Discord")}</h2>
             <label class="setting switch">
-                <span>"Afficher ce que j'écoute"</span>
+                <span>{txt("Afficher ce que j'écoute")}</span>
                 <input type="checkbox" role="switch" prop:checked=app.discord on:change:target=move |ev| {
                     let on = ev.target().checked();
                     theme::store("discord", if on { "1" } else { "0" });
                     app.discord.set(on);
                 }/>
             </label>
-            <p class="muted hint">"Ton titre apparaît sur ton profil quand Discord est ouvert sur ce PC."</p>
+            <p class="muted hint">{txt("Ton titre apparaît sur ton profil quand Discord est ouvert sur ce PC.")}</p>
         </section>
     }
 }

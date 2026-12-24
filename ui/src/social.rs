@@ -8,10 +8,12 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 use crate::{
+    i18n::{tf, tr, txt},
     api::{self, Card, Kind, Track},
     peek,
     state::{App, Route},
     theme,
+    together::{Invite, Room},
 };
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -94,6 +96,11 @@ struct View {
     messages: Vec<Message>,
     last: i64,
     more: bool,
+    /// Absents d'un relais plus ancien.
+    #[serde(default)]
+    listen: Option<Room>,
+    #[serde(default)]
+    invites: Vec<Invite>,
 }
 
 #[derive(Clone, Copy)]
@@ -117,15 +124,15 @@ pub struct Social {
     erasing: StoredValue<bool>,
 }
 
-async fn call(method: &str, path: &str, body: Option<Value>) -> Result<Value, String> {
+pub async fn call(method: &str, path: &str, body: Option<Value>) -> Result<Value, String> {
     api::invoke("social", json!({ "method": method, "path": path, "body": body })).await
 }
 
-fn readable(error: String) -> String {
+pub fn readable(error: String) -> String {
     match error.as_str() {
-        "HORS_LIGNE" => "Le serveur des amis est injoignable, réessaie dans un moment".into(),
-        "ID_INCONNU" => "Ton ID n'est plus reconnu".into(),
-        _ => error,
+        "HORS_LIGNE" => txt("Le serveur des amis est injoignable, réessaie dans un moment").into(),
+        "ID_INCONNU" => txt("Ton ID n'est plus reconnu").into(),
+        _ => tr(&error),
     }
 }
 
@@ -141,11 +148,11 @@ pub fn summary(message: &Message) -> String {
     let name = message.body["name"].as_str().unwrap_or_default();
     match message.kind.as_str() {
         "text" => message.body["text"].as_str().unwrap_or_default().split_whitespace().collect::<Vec<_>>().join(" "),
-        "sticker" => "Sticker".into(),
+        "sticker" => txt("Sticker").into(),
         "track" => format!("♪ {name}"),
-        "playlist" => format!("Playlist · {name}"),
-        "album" => format!("Album · {name}"),
-        _ => "Message d'une version plus récente de Lagon".into(),
+        "playlist" => format!("{} · {name}", Kind::Playlist.label()),
+        "album" => format!("{} · {name}", Kind::Album.label()),
+        _ => txt("Message d'une version plus récente de Lagon").into(),
     }
 }
 
@@ -277,13 +284,13 @@ impl Social {
         if !first {
             for p in &view.incoming {
                 if !self.incoming.with_untracked(|l| l.iter().any(|o| o.id == p.id)) {
-                    app.say(format!("{} veut t'ajouter en ami", p.name));
+                    app.say(tf("{} veut t'ajouter en ami", &[&p.name]));
                 }
             }
             for f in &view.friends {
                 let asked = self.outgoing.with_untracked(|l| l.iter().any(|o| o.id == f.id));
                 if asked {
-                    app.say(format!("{} est maintenant ton ami·e", f.name));
+                    app.say(tf("{} est maintenant ton ami·e", &[&f.name]));
                 }
             }
         }
@@ -293,6 +300,7 @@ impl Social {
             app.say(format!("{} : {text}", name(&m.from).unwrap_or_default()));
         }
         self.store(&view.me.id, view.messages);
+        app.together.receive(app, view.listen, view.invites);
         // On ne quitte pas une conversation sans raison, mais un ami retire disparait.
         if self.open.get_untracked().is_some_and(|id| !view.friends.iter().any(|f| f.id == id)) {
             self.open.set(None);
@@ -431,7 +439,7 @@ impl Social {
     pub fn add(self, app: App, id: String, done: impl FnOnce() + 'static) {
         self.act(app, "POST", "/friends".into(), Some(json!({ "id": id })), move |v| {
             if v["friends"] != true {
-                app.say("Demande envoyée");
+                app.say(txt("Demande envoyée"));
             }
             done();
         });
@@ -449,6 +457,8 @@ impl Social {
     /// autre ID ; sinon la page Amis se desactive.
     pub fn reset(self, app: App, again: bool) {
         self.erasing.set_value(true);
+        app.together.leave(app);
+        app.together.invites.set(Vec::new());
         // Avant tout : une demande de plus recreerait un ID.
         self.choose(again);
         spawn_local(async move {

@@ -4,6 +4,7 @@
 mod base;
 mod corps;
 mod limites;
+mod salons;
 
 use std::{
     collections::HashMap,
@@ -21,6 +22,7 @@ use axum::{
 };
 use base::Base;
 use limites::Limites;
+use salons::{Annonce, Salons};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use tokio::sync::watch;
@@ -29,6 +31,7 @@ use tokio::sync::watch;
 const ATTENTE: Duration = Duration::from_secs(25);
 const ABSENCE: Duration = Duration::from_secs(45);
 
+#[derive(Debug)]
 pub struct Erreur(StatusCode, String);
 
 impl Erreur {
@@ -56,6 +59,7 @@ fn refus(texte: &str) -> Erreur {
 struct Relais {
     base: Mutex<Base>,
     limites: Mutex<Limites>,
+    salons: Mutex<Salons>,
     /// Numero de version de ce que chacun voit ; il change a chaque nouveaute.
     versions: Mutex<HashMap<String, watch::Sender<u64>>>,
     presents: Mutex<HashMap<String, Instant>>,
@@ -94,6 +98,10 @@ impl Relais {
         Ok(())
     }
 
+    fn prevenir_tous(&self, gens: Vec<String>) {
+        gens.iter().for_each(|id| self.prevenir(id));
+    }
+
     fn limiter(&self, action: &str, qui: &str, max: usize, duree: u64) -> Result<(), Erreur> {
         if verrou(&self.limites).passe(&format!("{action} {qui}"), max, Duration::from_secs(duree)) {
             return Ok(());
@@ -111,7 +119,11 @@ impl Relais {
         };
         for id in partis {
             let _ = self.prevenir_amis(&id);
+            let restants = verrou(&self.salons).quitter(&id);
+            self.prevenir_tous(restants);
         }
+        let oublies = verrou(&self.salons).balayer();
+        self.prevenir_tous(oublies);
         verrou(&self.versions).retain(|_, v| v.receiver_count() > 0 || *v.borrow() != self.depart);
         verrou(&self.limites).balayer();
     }
@@ -163,7 +175,15 @@ async fn nouvelles(State(etat): State<Etat>, Moi(id): Moi, Query(q): Query<Depui
     let presents: Vec<String> = verrou(&etat.presents).keys().cloned().collect();
     let mut vue = verrou(&etat.base).vue(&id, &presents, q.after)?;
     vue["rev"] = rev.into();
+    (vue["listen"], vue["invites"]) = salon(&etat, &id);
     Ok(Json(vue))
+}
+
+fn salon(etat: &Etat, id: &str) -> (Value, Value) {
+    // Toujours les salons avant la base, pour ne jamais se bloquer l'un l'autre.
+    let salons = verrou(&etat.salons);
+    let base = verrou(&etat.base);
+    salons.vue(id, |qui| base.nom(qui))
 }
 
 #[derive(Deserialize)]
@@ -184,6 +204,8 @@ async fn profil(State(etat): State<Etat>, Moi(id): Moi, Json(p): Json<Profil>) -
 
 async fn supprimer_compte(State(etat): State<Etat>, Moi(id): Moi) -> Reponse {
     let proches = verrou(&etat.base).supprimer(&id)?;
+    let restants = verrou(&etat.salons).oublier(&id);
+    etat.prevenir_tous(restants);
     verrou(&etat.presents).remove(&id);
     // Libere aussi sa propre attente.
     etat.prevenir(&id);
@@ -220,6 +242,11 @@ struct Retrait {
 async fn retirer(State(etat): State<Etat>, Moi(id): Moi, Path(autre): Path<String>, Query(r): Query<Retrait>) -> Reponse {
     let autre = base::identifiant(&autre).ok_or_else(|| refus("ID invalide"))?;
     verrou(&etat.base).retirer(&id, &autre, r.block)?;
+    let restants = {
+        let mut salons = verrou(&etat.salons);
+        if r.block && salons.ensemble(&id, &autre) { salons.quitter(&id) } else { Vec::new() }
+    };
+    etat.prevenir_tous(restants);
     etat.prevenir(&id);
     etat.prevenir(&autre);
     Ok(Json(Value::Null))
@@ -263,6 +290,71 @@ async fn lu(State(etat): State<Etat>, Moi(id): Moi, Json(c): Json<Cible>) -> Rep
     Ok(Json(Value::Null))
 }
 
+// ---- Ecoute a plusieurs ----
+
+/// L'heure du relais : chaque appli s'en sert pour caler sa musique.
+async fn heure(Moi(_): Moi) -> Reponse {
+    Ok(Json(json!({ "now": maintenant() })))
+}
+
+async fn inviter(State(etat): State<Etat>, Moi(id): Moi, Json(c): Json<Cible>) -> Reponse {
+    etat.limiter("invitation", &id, 20, 300)?;
+    if !verrou(&etat.base).sont_amis(&id, &c.id)? {
+        return Err(Erreur::new(StatusCode::FORBIDDEN, "Vous n'êtes plus amis"));
+    }
+    let gens = verrou(&etat.salons).inviter(&id, &c.id, Base::code_salon())?;
+    etat.prevenir_tous(gens);
+    Ok(Json(salon(&etat, &id).0))
+}
+
+#[derive(Deserialize)]
+struct Porte {
+    room: String,
+}
+
+async fn rejoindre(State(etat): State<Etat>, Moi(id): Moi, Json(p): Json<Porte>) -> Reponse {
+    let membres = verrou(&etat.salons).membres(&p.room);
+    for m in &membres {
+        if verrou(&etat.base).faches(&id, m)? {
+            return Err(Erreur::new(StatusCode::CONFLICT, "Cette écoute est terminée"));
+        }
+    }
+    let gens = verrou(&etat.salons).rejoindre(&id, &p.room)?;
+    etat.prevenir_tous(gens);
+    Ok(Json(salon(&etat, &id).0))
+}
+
+async fn refuser(State(etat): State<Etat>, Moi(id): Moi, Json(p): Json<Porte>) -> Reponse {
+    let gens = verrou(&etat.salons).refuser(&id, &p.room);
+    etat.prevenir_tous(gens);
+    Ok(Json(Value::Null))
+}
+
+async fn quitter(State(etat): State<Etat>, Moi(id): Moi) -> Reponse {
+    let gens = verrou(&etat.salons).quitter(&id);
+    etat.prevenir_tous(gens);
+    Ok(Json(Value::Null))
+}
+
+async fn annoncer(State(etat): State<Etat>, Moi(id): Moi, Json(a): Json<Annonce>) -> Reponse {
+    etat.limiter("musique", &id, 30, 15)?;
+    let gens = verrou(&etat.salons).annoncer(&id, a, maintenant())?;
+    etat.prevenir_tous(gens);
+    Ok(Json(salon(&etat, &id).0))
+}
+
+#[derive(Deserialize)]
+struct Demande {
+    action: String,
+}
+
+async fn demander(State(etat): State<Etat>, Moi(id): Moi, Json(d): Json<Demande>) -> Reponse {
+    etat.limiter("musique", &id, 30, 15)?;
+    let gens = verrou(&etat.salons).demander(&id, &d.action)?;
+    etat.prevenir_tous(gens);
+    Ok(Json(Value::Null))
+}
+
 fn maintenant() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64)
 }
@@ -275,6 +367,7 @@ async fn main() {
     let etat = Arc::new(Relais {
         base: Mutex::new(Base::ouvrir(&dossier.join("lagon.db")).expect("base de donnees")),
         limites: Mutex::default(),
+        salons: Mutex::default(),
         versions: Mutex::default(),
         presents: Mutex::default(),
         depart: maintenant() as u64,
@@ -302,6 +395,13 @@ async fn main() {
         .route("/friends/{id}", axum::routing::delete(retirer))
         .route("/messages", get(historique).post(envoyer))
         .route("/read", post(lu))
+        .route("/listen/clock", get(heure))
+        .route("/listen/invite", post(inviter))
+        .route("/listen/join", post(rejoindre))
+        .route("/listen/decline", post(refuser))
+        .route("/listen/leave", post(quitter))
+        .route("/listen/state", post(annoncer))
+        .route("/listen/ask", post(demander))
         .layer(DefaultBodyLimit::max(32 * 1024))
         .with_state(etat);
     let app = Router::new().nest("/lagon", routes.clone()).merge(routes);

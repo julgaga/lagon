@@ -24,7 +24,7 @@ fn image(v: &Value, nom: &str) -> String {
     if connu && url.len() <= 300 { url.into() } else { String::new() }
 }
 
-fn code(texte: &str) -> bool {
+pub fn code(texte: &str) -> bool {
     !texte.is_empty() && texte.len() <= 40 && texte.chars().all(|c| c.is_ascii_alphanumeric())
 }
 

@@ -5,6 +5,7 @@ use serde_json::json;
 
 use crate::{
     api::{self, Card, Track},
+    i18n::{self, halves, tf, txt},
     pages::{failure, waiting, Icon},
     peek::{Extract, Peek},
     search::Finder,
@@ -15,14 +16,14 @@ use crate::{
 
 /// Pastille de couleur, toujours la meme pour une personne.
 #[component]
-fn Face(id: String, #[prop(into)] name: Signal<String>, #[prop(optional, into)] online: Signal<bool>) -> impl IntoView {
+pub fn Face(id: String, #[prop(into)] name: Signal<String>, #[prop(optional, into)] online: Signal<bool>) -> impl IntoView {
     let hue = id.bytes().fold(7u32, |h, b| h.wrapping_mul(31).wrapping_add(b.into())) % 360;
     let letter = move || name.with(|n| n.chars().next().map_or("?".into(), |c| c.to_uppercase().to_string()));
     view! { <span class="face" class:online=online style:--h=hue.to_string() aria-hidden="true">{letter}</span> }
 }
 
-fn named(name: &str) -> String {
-    if name.is_empty() { "Sans pseudo".into() } else { name.into() }
+pub fn named(name: &str) -> String {
+    if name.is_empty() { txt("Sans pseudo").into() } else { name.into() }
 }
 
 #[component]
@@ -41,16 +42,16 @@ pub fn Friends() -> impl IntoView {
         0 => view! {
             <div class="social-note rise">
                 <Sticker name="triste"/>
-                <h1 class="title">"Ton ID n'est plus reconnu"</h1>
-                <p class="muted">"Le serveur ne trouve plus ton compte. Tu peux repartir avec un nouvel ID, mais il faudra rajouter tes amis."</p>
-                <button class="primary" on:click=move |_| social.reset(app, true)>"Créer un nouvel ID"</button>
+                <h1 class="title">{txt("Ton ID n'est plus reconnu")}</h1>
+                <p class="muted">{txt("Le serveur ne trouve plus ton compte. Tu peux repartir avec un nouvel ID, mais il faudra rajouter tes amis.")}</p>
+                <button class="primary" on:click=move |_| social.reset(app, true)>{txt("Créer un nouvel ID")}</button>
             </div>
         }.into_any(),
         1 => view! {
             <div class="social-note rise">
                 <Sticker name="dodo"/>
-                <h1 class="title">"Le serveur des amis dort"</h1>
-                <p class="muted">"Lagon réessaie tout seul. Ta musique, elle, marche toujours."</p>
+                <h1 class="title">{txt("Le serveur des amis dort")}</h1>
+                <p class="muted">{txt("Lagon réessaie tout seul. Ta musique, elle, marche toujours.")}</p>
             </div>
         }.into_any(),
         2 => waiting(),
@@ -58,10 +59,10 @@ pub fn Friends() -> impl IntoView {
         5 => view! {
             <div class="social-note rise">
                 <Sticker name="danse"/>
-                <h1 class="title">"Écoute avec tes amis"</h1>
-                <p class="muted">"Discutez, et envoyez-vous des titres, des playlists et des stickers. En activant cette page, tu reçois un ID Lagon à donner à tes amis."</p>
-                <button class="primary" on:click=move |_| social.choose(true)>"Activer les amis"</button>
-                <p class="muted small">"Ton pseudo, ta liste d'amis et tes messages sont alors gardés sur le serveur de Lagon, sans chiffrement de bout en bout. Tu peux tout effacer dans Apparence."</p>
+                <h1 class="title">{txt("Écoute avec tes amis")}</h1>
+                <p class="muted">{txt("Discutez, et envoyez-vous des titres, des playlists et des stickers. En activant cette page, tu reçois un ID Lagon à donner à tes amis.")}</p>
+                <button class="primary" on:click=move |_| social.choose(true)>{txt("Activer les amis")}</button>
+                <p class="muted small">{txt("Ton pseudo, ta liste d'amis et tes messages sont alors gardés sur le serveur de Lagon, sans chiffrement de bout en bout. Tu peux tout effacer dans Apparence.")}</p>
             </div>
         }.into_any(),
         _ => view! { <Home/> }.into_any(),
@@ -84,17 +85,18 @@ fn Welcome() -> impl IntoView {
         app.social.rename(app, name.get_untracked(), || ());
     };
     let id = move || app.social.me.with(|me| me.as_ref().map(|me| pretty(&me.id)));
+    let (before, after) = halves("Ton ID Lagon est {}. Choisis le pseudo que tes amis verront.");
     view! {
         <form class="social-note rise" on:submit=submit>
             <Sticker name="salut"/>
-            <h1 class="title">"Écoute avec tes amis"</h1>
-            <p class="muted">"Ton ID Lagon est " <strong class="code">{id}</strong> ". Choisis le pseudo que tes amis verront."</p>
+            <h1 class="title">{txt("Écoute avec tes amis")}</h1>
+            <p class="muted">{before} <strong class="code">{id}</strong> {after}</p>
             <label class="search">
-                <input placeholder="Ton pseudo" aria-label="Ton pseudo" maxlength="24" spellcheck="false" prop:value=name
+                <input placeholder=txt("Ton pseudo") aria-label=txt("Ton pseudo") maxlength="24" spellcheck="false" prop:value=name
                     on:input:target=move |ev| name.set(ev.target().value())/>
             </label>
-            <button class="primary" disabled=move || name.with(|n| n.trim().is_empty())>"C'est parti"</button>
-            <p class="muted small">"Tes messages passent par le serveur de Lagon et y sont gardés. Ils ne sont pas chiffrés de bout en bout : n'y mets rien de secret."</p>
+            <button class="primary" disabled=move || name.with(|n| n.trim().is_empty())>{txt("C'est parti")}</button>
+            <p class="muted small">{txt("Tes messages passent par le serveur de Lagon et y sont gardés. Ils ne sont pas chiffrés de bout en bout : n'y mets rien de secret.")}</p>
         </form>
     }
 }
@@ -111,9 +113,9 @@ fn Home() -> impl IntoView {
             view! {
                 <div class="mini ask">
                     <Face id=p.id.clone() name=p.name.clone()/>
-                    <div class="now"><strong>{p.name.clone()}</strong><span>"veut t'ajouter"</span></div>
-                    <button class="icon yes" title="Accepter" aria-label=format!("Accepter {}", p.name) on:click=move |_| social.add(app, yes.clone(), || ())><Icon name="check"/></button>
-                    <button class="icon" title="Refuser" aria-label=format!("Refuser {}", p.name) on:click=move |_| social.remove(app, no.clone(), false)><Icon name="close"/></button>
+                    <div class="now"><strong>{p.name.clone()}</strong><span>{txt("veut t'ajouter")}</span></div>
+                    <button class="icon yes" title=txt("Accepter") aria-label=tf("Accepter {}", &[&p.name]) on:click=move |_| social.add(app, yes.clone(), || ())><Icon name="check"/></button>
+                    <button class="icon" title=txt("Refuser") aria-label=tf("Refuser {}", &[&p.name]) on:click=move |_| social.remove(app, no.clone(), false)><Icon name="close"/></button>
                 </div>
             }
         }).collect_view()
@@ -125,8 +127,8 @@ fn Home() -> impl IntoView {
             view! {
                 <div class="mini waiting-friend">
                     <Face id=p.id.clone() name=String::new()/>
-                    <div class="now"><strong>{pretty(&p.id)}</strong><span>"Demande envoyée"</span></div>
-                    <button class="icon" title="Annuler la demande" aria-label="Annuler la demande" on:click=move |_| social.remove(app, id.clone(), false)><Icon name="close"/></button>
+                    <div class="now"><strong>{pretty(&p.id)}</strong><span>{txt("Demande envoyée")}</span></div>
+                    <button class="icon" title=txt("Annuler la demande") aria-label=txt("Annuler la demande") on:click=move |_| social.remove(app, id.clone(), false)><Icon name="close"/></button>
                 </div>
             }
         }).collect_view()
@@ -141,7 +143,7 @@ fn Home() -> impl IntoView {
                     {asks}
                     <For each=move || ids.get() key=|id| id.clone() let(id)><Contact id/></For>
                     {sent}
-                    {move || alone().then(|| view! { <p class="muted">"Personne pour l'instant. Donne ton ID à un ami, ou entre le sien."</p> })}
+                    {move || alone().then(|| view! { <p class="muted">{txt("Personne pour l'instant. Donne ton ID à un ami, ou entre le sien.")}</p> })}
                 </div>
             </section>
             {move || match social.open.get() {
@@ -149,7 +151,7 @@ fn Home() -> impl IntoView {
                 None => view! {
                     <section class="talk sheet empty rise">
                         <Sticker name="danse"/>
-                        <p class="muted">"Choisis quelqu'un pour discuter et lui envoyer de la musique."</p>
+                        <p class="muted">{txt("Choisis quelqu'un pour discuter et lui envoyer de la musique.")}</p>
                     </section>
                 }.into_any(),
             }}
@@ -169,7 +171,7 @@ fn Badge() -> impl IntoView {
         let id = pretty(&untrack(me).id);
         spawn_local(async move {
             if !api::copy(&id).await {
-                return app.say("Impossible de copier l'ID");
+                return app.say(txt("Impossible de copier l'ID"));
             }
             copied.set(true);
             gloo_timers::future::TimeoutFuture::new(1600).await;
@@ -197,21 +199,21 @@ fn Badge() -> impl IntoView {
                 {move || if wanted.get() {
                     view! {
                         <form on:submit=submit>
-                            <input node_ref=field class="badge-name" aria-label="Ton pseudo" maxlength="24" spellcheck="false" prop:value=move || editing.get().unwrap_or_default()
+                            <input node_ref=field class="badge-name" aria-label=txt("Ton pseudo") maxlength="24" spellcheck="false" prop:value=move || editing.get().unwrap_or_default()
                                 on:keydown=move |e| if e.key() == "Escape" { editing.set(None) }
                                 on:input:target=move |ev| editing.set(Some(ev.target().value()))/>
-                            <button class="icon" title="Enregistrer" aria-label="Enregistrer le pseudo"><Icon name="check"/></button>
+                            <button class="icon" title=txt("Enregistrer") aria-label=txt("Enregistrer le pseudo")><Icon name="check"/></button>
                         </form>
                     }.into_any()
                 } else {
-                    view! { <button class="badge-name" title="Changer de pseudo" on:click=move |_| editing.set(Some(untrack(me).name))>{move || me().name}</button> }.into_any()
+                    view! { <button class="badge-name" title=txt("Changer de pseudo") on:click=move |_| editing.set(Some(untrack(me).name))>{move || me().name}</button> }.into_any()
                 }}
-                <button class="code" class:copied=copied title="Copier mon ID" on:click=copy>
-                    {move || if copied.get() { "ID copié !".to_string() } else { pretty(&me().id) }}
+                <button class="code" class:copied=copied title=txt("Copier mon ID") on:click=copy>
+                    {move || if copied.get() { txt("ID copié !").to_string() } else { pretty(&me().id) }}
                 </button>
             </div>
         </div>
-        {move || (social.link.get() == Link::Off).then(|| view! { <p class="social-off">"Hors ligne, nouvel essai bientôt…"</p> })}
+        {move || (social.link.get() == Link::Off).then(|| view! { <p class="social-off">{txt("Hors ligne, nouvel essai bientôt…")}</p> })}
     }
 }
 
@@ -225,9 +227,9 @@ fn Adder() -> impl IntoView {
     };
     view! {
         <form class="adder" on:submit=submit>
-            <input placeholder="ID d'un ami" aria-label="ID d'un ami à ajouter" maxlength="20" spellcheck="false" autocomplete="off" prop:value=id
+            <input placeholder=txt("ID d'un ami") aria-label=txt("ID d'un ami à ajouter") maxlength="20" spellcheck="false" autocomplete="off" prop:value=id
                 on:input:target=move |ev| id.set(ev.target().value().to_uppercase())/>
-            <button class="icon" title="Ajouter" aria-label="Ajouter cet ami" disabled=move || id.with(|i| i.trim().is_empty())><Icon name="add"/></button>
+            <button class="icon" title=txt("Ajouter") aria-label=txt("Ajouter cet ami") disabled=move || id.with(|i| i.trim().is_empty())><Icon name="add"/></button>
         </form>
     }
 }
@@ -241,9 +243,9 @@ fn Contact(id: String) -> impl IntoView {
     let get = move |f: fn(&Friend) -> String| friend.with(|x| x.as_ref().map(f).unwrap_or_default());
     let unread = move || friend.with(|f| f.as_ref().map_or(0, |f| f.unread));
     let last = move || friend.with(|f| match f.as_ref().and_then(|f| f.last.as_ref()) {
-        Some(m) if key.with_value(|k| *k != m.from) => format!("Toi : {}", summary(m)),
+        Some(m) if key.with_value(|k| *k != m.from) => tf("Toi : {}", &[&summary(m)]),
         Some(m) => summary(m),
-        None => "Dis bonjour !".into(),
+        None => txt("Dis bonjour !").into(),
     });
     view! {
         <button class="mini contact rise" class:on=move || social.open.with(|o| key.with_value(|k| o.as_ref() == Some(k)))
@@ -258,7 +260,6 @@ fn Contact(id: String) -> impl IntoView {
 // ---- Conversation ----
 
 fn day(at: f64) -> (i32, String) {
-    const MONTHS: [&str; 12] = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
     let local = |ms: f64| {
         let date = js_sys::Date::new(&ms.into());
         let number = ((ms - date.get_timezone_offset() * 60_000.0) / 86_400_000.0).floor() as i32;
@@ -267,9 +268,15 @@ fn day(at: f64) -> (i32, String) {
     let (number, date) = local(at);
     let (today, _) = local(js_sys::Date::now());
     let label = match today - number {
-        0 => "Aujourd'hui".into(),
-        1 => "Hier".into(),
-        _ => format!("{} {}", date.get_date(), MONTHS[date.get_month().min(11) as usize]),
+        0 => txt("Aujourd'hui").into(),
+        1 => txt("Hier").into(),
+        _ => {
+            let style = js_sys::Object::new();
+            for (key, value) in [("day", "numeric"), ("month", "short")] {
+                let _ = js_sys::Reflect::set(&style, &key.into(), &value.into());
+            }
+            date.to_locale_date_string(i18n::lang(), &style).into()
+        }
     };
     (number, label)
 }
@@ -314,21 +321,26 @@ fn Talk(id: String) -> impl IntoView {
         <section class="talk sheet">
             <header>
                 <Face id name=name online=online/>
-                <div class="now"><strong>{name}</strong><span>{move || if online.get() { "En ligne" } else { "Hors ligne" }}</span></div>
+                <div class="now"><strong>{name}</strong><span>{move || if online.get() { txt("En ligne") } else { txt("Hors ligne") }}</span></div>
+                {move || (online.get() && !key.with_value(|k| app.together.has(k))).then(|| view! {
+                    <button class="soft together-start" title=txt("Écouter ensemble") on:click=move |_| app.together.invite(app, key.get_value())>
+                        <Icon name="headphones"/><span>{txt("Écouter ensemble")}</span>
+                    </button>
+                })}
                 {move || match menu.get() {
-                    None => view! { <button class="icon" title="Options" aria-label="Options" on:click=move |_| menu.set(Some(None))><Icon name="more"/></button> }.into_any(),
+                    None => view! { <button class="icon" title=txt("Options") aria-label=txt("Options") on:click=move |_| menu.set(Some(None))><Icon name="more"/></button> }.into_any(),
                     Some(None) => view! {
                         <div class="talk-menu">
-                            <button class="soft" on:click=move |_| menu.set(Some(Some(false)))>"Retirer"</button>
-                            <button class="soft" on:click=move |_| menu.set(Some(Some(true)))>"Bloquer"</button>
-                            <button class="icon" title="Fermer" aria-label="Fermer les options" on:click=move |_| menu.set(None)><Icon name="close"/></button>
+                            <button class="soft" on:click=move |_| menu.set(Some(Some(false)))>{txt("Retirer")}</button>
+                            <button class="soft" on:click=move |_| menu.set(Some(Some(true)))>{txt("Bloquer")}</button>
+                            <button class="icon" title=txt("Fermer") aria-label=txt("Fermer les options") on:click=move |_| menu.set(None)><Icon name="close"/></button>
                         </div>
                     }.into_any(),
                     Some(Some(block)) => view! {
                         <div class="talk-menu">
-                            <span>{move || if block { format!("Bloquer {} ?", name.get()) } else { format!("Retirer {} ?", name.get()) }}</span>
-                            <button class="soft" on:click=move |_| { menu.set(None); social.remove(app, key.get_value(), block) }>"Oui"</button>
-                            <button class="soft" on:click=move |_| menu.set(None)>"Non"</button>
+                            <span>{move || if block { tf("Bloquer {} ?", &[&name.get()]) } else { tf("Retirer {} ?", &[&name.get()]) }}</span>
+                            <button class="soft" on:click=move |_| { menu.set(None); social.remove(app, key.get_value(), block) }>{txt("Oui")}</button>
+                            <button class="soft" on:click=move |_| menu.set(None)>{txt("Non")}</button>
                         </div>
                     }.into_any(),
                 }}
@@ -337,12 +349,12 @@ fn Talk(id: String) -> impl IntoView {
                 <div class="log-in" role="log">
                     {move || if chat(|c| c.busy) { waiting() } else {
                         (chat(|c| c.more) || !chat(|c| c.loaded)).then(|| view! {
-                            <button class="soft older" on:click=move |_| social.history(app, key.get_value())>"Messages d'avant"</button>
+                            <button class="soft older" on:click=move |_| social.history(app, key.get_value())>{txt("Messages d'avant")}</button>
                         }).into_any()
                     }}
                     {move || nothing().then(|| view! {
-                        <button class="hello rise" title="Envoyer ce sticker" on:click=move |_| send.run(("sticker", json!({ "name": "salut" })))>
-                            <Sticker name="salut"/><span class="muted">"Premier message ? Envoie-lui un salut."</span>
+                        <button class="hello rise" title=txt("Envoyer ce sticker") on:click=move |_| send.run(("sticker", json!({ "name": "salut" })))>
+                            <Sticker name="salut"/><span class="muted">{txt("Premier message ? Envoie-lui un salut.")}</span>
                         </button>
                     })}
                     <For each=items key=|(label, m)| (m.from.clone(), m.nonce.clone(), label.clone()) let((label, message))>
@@ -377,7 +389,7 @@ fn Bubble(message: Message) -> impl IntoView {
         "text" => view! { <p class="said">{message.body["text"].as_str().unwrap_or_default().to_string()}</p> }.into_any(),
         "track" => match serde_json::from_value::<Track>(message.body.clone()) {
             Ok(track) => song(track),
-            Err(_) => view! { <p class="said">"Titre illisible"</p> }.into_any(),
+            Err(_) => view! { <p class="said">{txt("Titre illisible")}</p> }.into_any(),
         },
         "playlist" | "album" => record(&message),
         _ => view! { <p class="said">{summary(&message)}</p> }.into_any(),
@@ -386,7 +398,7 @@ fn Bubble(message: Message) -> impl IntoView {
         <div class="bubble" class:mine=mine class:fresh=fresh class:sending=move || state.get() == Some(false)>
             {content}
             {move || match state.get() {
-                Some(true) => view! { <button class="retry" on:click=move |_| social.retry(app, &nonce.get_value())>"Pas envoyé. Réessayer"</button> }.into_any(),
+                Some(true) => view! { <button class="retry" on:click=move |_| social.retry(app, &nonce.get_value())>{txt("Pas envoyé. Réessayer")}</button> }.into_any(),
                 _ => view! { <time>{time.clone()}</time> }.into_any(),
             }}
         </div>
@@ -403,15 +415,15 @@ fn song(track: Track) -> AnyView {
     let artists = track.artists();
     view! {
         <div class="gift" class:playing=on>
-            <button class="gift-art" aria-label=format!("Écouter {}", track.name) on:click=play>
+            <button class="gift-art" aria-label=tf("Écouter {}", &[&track.name]) on:click=play>
                 <span class="sleeve-disc"></span>
                 <img src=track.cover alt=""/>
                 <span class="gift-play">{move || if on() { view! { <Icon name="pause"/> } } else { view! { <Icon name="play"/> } }}</span>
             </button>
             <div class="now"><strong>{track.name}</strong><span>{artists}</span>
                 <div class="gift-more">
-                    <button class="icon" title="Ajouter à la file" aria-label="Ajouter à la file" on:click=move |_| app.enqueue(queued.clone())><Icon name="queue"/></button>
-                    <button class="icon" title="Ajouter à une playlist" aria-label="Ajouter à une playlist" on:click=move |_| app.adding.set(Some(added.clone()))><Icon name="add"/></button>
+                    <button class="icon" title=txt("Ajouter à la file") aria-label=txt("Ajouter à la file") on:click=move |_| app.enqueue(queued.clone())><Icon name="queue"/></button>
+                    <button class="icon" title=txt("Ajouter à une playlist") aria-label=txt("Ajouter à une playlist") on:click=move |_| app.adding.set(Some(added.clone()))><Icon name="add"/></button>
                 </div>
             </div>
         </div>
@@ -434,21 +446,21 @@ fn record(message: &Message) -> AnyView {
         waiting.or_else(|| social.chats.with(|c| other.iter().filter_map(|id| c.get(id)).flat_map(|c| c.messages.iter().rev()).find(|m| same(m)).and_then(|m| Extract::read(&m.body))))
     });
     let label = card.kind.label();
-    let sub = if card.sub.is_empty() { label.to_string() } else { format!("{label} de {}", card.sub) };
+    let sub = if card.sub.is_empty() { label.to_string() } else { tf("{} de {}", &[&label, &card.sub]) };
     let uri = card.uri.clone();
     let (name, cover) = (card.name.clone(), card.cover.clone());
     let peek = move |_| app.peek.set(Some(Peek { card: card.clone(), extract: extract.get_untracked() }));
     view! {
         <div class="gift list">
             <div class="gift-top">
-                <button class="gift-art" aria-label=format!("Écouter {name}") on:click=move |_| app.play_context(uri.clone(), None)>
+                <button class="gift-art" aria-label=tf("Écouter {}", &[&name]) on:click=move |_| app.play_context(uri.clone(), None)>
                     <span class="sleeve-disc"></span>
                     <img src=cover alt=""/>
                     <span class="gift-play"><Icon name="play"/></span>
                 </button>
                 <div class="now"><strong>{name}</strong><span>{sub}</span>
                     <span>{move || extract.with(|e| e.as_ref().map(Extract::count))}</span>
-                    <div class="gift-more"><button class="soft" on:click=peek><Icon name="eye"/>"Aperçu"</button></div>
+                    <div class="gift-more"><button class="soft" on:click=peek><Icon name="eye"/>{txt("Aperçu")}</button></div>
                 </div>
             </div>
             {move || extract.get().map(|e| view! {
@@ -501,9 +513,9 @@ fn Composer(send: Callback<(&'static str, serde_json::Value)>) -> impl IntoView 
             {move || match tray.get() {
                 Tray::None => ().into_any(),
                 Tray::Stickers => view! {
-                    <div class="tray stickers" role="group" aria-label="Stickers">
+                    <div class="tray stickers" role="group" aria-label=txt("Stickers")>
                         {STICKERS.into_iter().enumerate().map(|(i, (name, label))| view! {
-                            <button title=label style:--i=i.to_string() on:click=move |_| { send.run(("sticker", json!({ "name": name }))); tray.set(Tray::None); focus() }>
+                            <button title=txt(label) style:--i=i.to_string() on:click=move |_| { send.run(("sticker", json!({ "name": name }))); tray.set(Tray::None); focus() }>
                                 <Sticker name/>
                             </button>
                         }).collect_view()}
@@ -512,11 +524,11 @@ fn Composer(send: Callback<(&'static str, serde_json::Value)>) -> impl IntoView 
                 Tray::Music => view! { <Music give/> }.into_any(),
             }}
             <form on:submit=submit>
-                <button type="button" class="icon" class:on=move || tray.get() == Tray::Stickers title="Stickers" aria-label="Stickers" on:click=move |_| toggle(Tray::Stickers)><Icon name="smile"/></button>
-                <button type="button" class="icon" class:on=move || tray.get() == Tray::Music title="Envoyer de la musique" aria-label="Envoyer de la musique" on:click=move |_| toggle(Tray::Music)><Icon name="note"/></button>
-                <input node_ref=field placeholder="Écris un message" aria-label="Message" maxlength="2000" autocomplete="off" prop:value=text
+                <button type="button" class="icon" class:on=move || tray.get() == Tray::Stickers title=txt("Stickers") aria-label=txt("Stickers") on:click=move |_| toggle(Tray::Stickers)><Icon name="smile"/></button>
+                <button type="button" class="icon" class:on=move || tray.get() == Tray::Music title=txt("Envoyer de la musique") aria-label=txt("Envoyer de la musique") on:click=move |_| toggle(Tray::Music)><Icon name="note"/></button>
+                <input node_ref=field placeholder=txt("Écris un message") aria-label=txt("Message") maxlength="2000" autocomplete="off" prop:value=text
                     on:input:target=move |ev| text.set(ev.target().value())/>
-                <button class="icon send" title="Envoyer" aria-label="Envoyer" disabled=move || text.with(|t| t.trim().is_empty())><Icon name="send"/></button>
+                <button class="icon send" title=txt("Envoyer") aria-label=txt("Envoyer") disabled=move || text.with(|t| t.trim().is_empty())><Icon name="send"/></button>
             </form>
         </div>
     }
@@ -537,7 +549,7 @@ fn Music(give: Callback<Shared>) -> impl IntoView {
     });
     let line = move |shared: Shared| {
         let (cover, title, sub) = match &shared {
-            Shared::Track(t) => (t.thumb.clone(), t.name.clone(), format!("Titre · {}", t.artists())),
+            Shared::Track(t) => (t.thumb.clone(), t.name.clone(), tf("Titre · {}", &[&t.artists()])),
             Shared::List(c) => (c.cover.clone(), c.name.clone(), if c.sub.is_empty() { c.kind.label().into() } else { format!("{} · {}", c.kind.label(), c.sub) }),
         };
         view! {
@@ -550,17 +562,17 @@ fn Music(give: Callback<Shared>) -> impl IntoView {
     };
     let lists = move |v: &serde_json::Value| Card::list(v).into_iter().map(Shared::List).map(line).collect_view();
     view! {
-        <div class="tray music" role="group" aria-label="Musique à envoyer">
+        <div class="tray music" role="group" aria-label=txt("Musique à envoyer")>
             <label class="palette-field">
                 <Icon name="search"/>
-                <input node_ref=field placeholder="Un titre, un album, une playlist" aria-label="Chercher une musique à envoyer" spellcheck="false" maxlength="200"
+                <input node_ref=field placeholder=txt("Un titre, un album, une playlist") aria-label=txt("Chercher une musique à envoyer") spellcheck="false" maxlength="200"
                     on:input:target=move |ev| query.set(ev.target().value())/>
             </label>
             <div class="palette-list">
                 {move || if query.with(|q| q.trim().is_empty()) {
                     view! {
-                        {move || app.track.get().map(|t| view! { <p class="tray-title">"En ce moment"</p> {line(Shared::Track(t))} })}
-                        <p class="tray-title">"Tes playlists"</p>
+                        {move || app.track.get().map(|t| view! { <p class="tray-title">{txt("En ce moment")}</p> {line(Shared::Track(t))} })}
+                        <p class="tray-title">{txt("Tes playlists")}</p>
                         {move || mine.get().map_or_else(waiting, |r| match r {
                             Ok(v) => lists(&v["items"]).into_any(),
                             Err(e) => failure(e),
@@ -574,7 +586,7 @@ fn Music(give: Callback<Shared>) -> impl IntoView {
                             let tracks = Track::list(&v["tracks"]["items"]);
                             let none = !busy.get() && tracks.is_empty() && ["albums", "playlists"].iter().all(|k| Card::list(&v[*k]["items"]).is_empty());
                             view! {
-                                {none.then(|| view! { <p class="muted">"Aucun résultat."</p> })}
+                                {none.then(|| view! { <p class="muted">{txt("Aucun résultat.")}</p> })}
                                 {tracks.into_iter().map(Shared::Track).map(line).collect_view()}
                                 {lists(&v["albums"]["items"])}
                                 {lists(&v["playlists"]["items"])}
@@ -611,9 +623,9 @@ pub fn Sharer(shared: Shared) -> impl IntoView {
         view! {
             <div class="picker-lock">
                 <Sticker name="salut"/>
-                <h2>"Ajoute d'abord un ami"</h2>
-                <p class="muted">"Échangez vos ID dans la page Amis, et vous pourrez vous envoyer de la musique."</p>
-                <button class="primary" on:click=move |_| { close(); app.set_full(false); app.go(Route::Friends) }>"Ouvrir la page Amis"</button>
+                <h2>{txt("Ajoute d'abord un ami")}</h2>
+                <p class="muted">{txt("Échangez vos ID dans la page Amis, et vous pourrez vous envoyer de la musique.")}</p>
+                <button class="primary" on:click=move |_| { close(); app.set_full(false); app.go(Route::Friends) }>{txt("Ouvrir la page Amis")}</button>
             </div>
         }.into_any()
     } else {
@@ -628,7 +640,7 @@ pub fn Sharer(shared: Shared) -> impl IntoView {
             view! {
                 <button class="mini rise" class:given=done style:--i=i.min(14).to_string() on:click=give>
                     <Face id=f.id name=f.name.clone() online=f.online/>
-                    <div class="now"><strong>{named(&f.name)}</strong><span>{move || if done.get() { "Envoyé" } else { "Envoyer" }}</span></div>
+                    <div class="now"><strong>{named(&f.name)}</strong><span>{move || if done.get() { txt("Envoyé") } else { txt("Envoyer") }}</span></div>
                     {move || if done.get() { view! { <Icon name="check"/> } } else { view! { <Icon name="send"/> } }}
                 </button>
             }
@@ -636,11 +648,11 @@ pub fn Sharer(shared: Shared) -> impl IntoView {
     };
     view! {
         <div class="palette-veil" on:click=move |_| close()>
-            <div class="palette picker sharer glass" data-glass="" role="dialog" aria-label="Envoyer à un ami" on:click=|e| e.stop_propagation()>
+            <div class="palette picker sharer glass" data-glass="" role="dialog" aria-label=txt("Envoyer à un ami") on:click=|e| e.stop_propagation()>
                 <header class="mini">
                     <img src=cover alt=""/>
                     <div class="now"><strong>{title}</strong><span>{sub}</span></div>
-                    <button class="soft" node_ref=button on:click=move |_| close()>"Fermer"</button>
+                    <button class="soft" node_ref=button on:click=move |_| close()>{txt("Fermer")}</button>
                 </header>
                 <div class="palette-list">{list}</div>
             </div>
@@ -658,11 +670,11 @@ pub fn Erase() -> impl IntoView {
         ().into_any()
     } else if asking.get() {
         view! {
-            <span class="muted">"Effacer ton ID, tes amis et tes messages ?"</span>
-            <button class="soft" on:click=move |_| { asking.set(false); social.reset(app, false) }>"Oui, tout effacer"</button>
-            <button class="soft" on:click=move |_| asking.set(false)>"Non"</button>
+            <span class="muted">{txt("Effacer ton ID, tes amis et tes messages ?")}</span>
+            <button class="soft" on:click=move |_| { asking.set(false); social.reset(app, false) }>{txt("Oui, tout effacer")}</button>
+            <button class="soft" on:click=move |_| asking.set(false)>{txt("Non")}</button>
         }.into_any()
     } else {
-        view! { <button class="soft" on:click=move |_| asking.set(true)>"Supprimer mon compte Amis"</button> }.into_any()
+        view! { <button class="soft" on:click=move |_| asking.set(true)>{txt("Supprimer mon compte Amis")}</button> }.into_any()
     }
 }

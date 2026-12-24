@@ -4,7 +4,9 @@ use leptos::prelude::*;
 use serde_json::{json, Value};
 
 use crate::{
-    api, lrc,
+    api,
+    i18n::txt,
+    lrc,
     pages::Icon,
     player::Disc,
     state::{app, App, Words},
@@ -19,6 +21,7 @@ pub fn snapshot(app: App) -> Value {
         _ => Vec::new(),
     });
     json!({
+        "lang": app.lang.get(),
         "track": app.track.get(),
         "playing": app.playing.get(),
         "liked": app.liked.get(),
@@ -29,6 +32,9 @@ pub fn snapshot(app: App) -> Value {
 }
 
 pub fn receive(app: App, v: Value) {
+    if let Some(lang) = v["lang"].as_str().filter(|l| *l != app.lang.get_untracked()) {
+        app.speak(lang);
+    }
     let theme = serde_json::from_value::<Theme>(v["theme"].clone()).unwrap_or_default();
     if app.theme.with_untracked(|t| *t != theme) {
         app.theme.set(theme);
@@ -70,20 +76,20 @@ pub fn Mini() -> impl IntoView {
             <Disc/>
             <div class="mini-body" data-tauri-drag-region="">
                 <div class="now" data-tauri-drag-region="">
-                    <strong>{move || app.track.with(|t| t.as_ref().map_or("Rien en lecture".into(), |t| t.name.clone()))}</strong>
+                    <strong>{move || app.track.with(|t| t.as_ref().map_or(txt("Rien en lecture").into(), |t| t.name.clone()))}</strong>
                     <span>{move || app.track.with(|t| t.as_ref().map(|t| t.artists()))}</span>
                 </div>
                 <p class="mini-line" style:--p=move || format!("{:.1}%", progress())>
                     {move || line.get().filter(|l| !l.text.is_empty()).map(|l| view! { <span>{l.text}</span> })}
                 </p>
                 <div class="buttons">
-                    <button class="icon" aria-label="Précédent" on:click=act("previous")><Icon name="previous"/></button>
-                    <button class="icon play" aria-label=move || if app.playing.get() { "Pause" } else { "Lecture" } on:click=act("toggle")>
+                    <button class="icon" aria-label=txt("Précédent") on:click=act("previous")><Icon name="previous"/></button>
+                    <button class="icon play" aria-label=move || if app.playing.get() { txt("Pause") } else { txt("Lecture") } on:click=act("toggle")>
                         {move || if app.playing.get() { view! { <Icon name="pause"/> } } else { view! { <Icon name="play"/> } }}
                     </button>
-                    <button class="icon" aria-label="Suivant" on:click=act("next")><Icon name="next"/></button>
-                    <button class="icon heart" class:on=move || app.liked.get() aria-label="J'aime" on:click=act("like")><Icon name="heart"/></button>
-                    <button class="icon" title="Revenir à Lagon" aria-label="Revenir à Lagon" on:click=act("mini")><Icon name="expand"/></button>
+                    <button class="icon" aria-label=txt("Suivant") on:click=act("next")><Icon name="next"/></button>
+                    <button class="icon heart" class:on=move || app.liked.get() aria-label=txt("J'aime") on:click=act("like")><Icon name="heart"/></button>
+                    <button class="icon" title=txt("Revenir à Lagon") aria-label=txt("Revenir à Lagon") on:click=act("mini")><Icon name="expand"/></button>
                 </div>
             </div>
             <i class="mini-progress" style:width=move || format!("{:.2}%", played())></i>

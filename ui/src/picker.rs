@@ -5,8 +5,10 @@ use serde_json::{json, Value};
 
 use crate::{
     api::{self, Track},
-    pages::{failure, waiting, Icon},
+    i18n::{tf, txt},
+    pages::{failure, login_texts, waiting, Icon},
     palette::plain,
+    peek::songs,
     state::app,
     theme,
 };
@@ -26,7 +28,7 @@ fn editable(page: &Value, me: &str) -> Vec<Target> {
         .filter_map(|p| {
             Some(Target {
                 id: p["id"].as_str()?.into(),
-                name: p["name"].as_str().unwrap_or("Sans nom").into(),
+                name: p["name"].as_str().unwrap_or(txt("Sans nom")).into(),
                 cover: p["images"][0]["url"].as_str().unwrap_or_default().into(),
                 total: p["items"]["total"].as_u64().or(p["tracks"]["total"].as_u64()).unwrap_or(0),
             })
@@ -50,9 +52,46 @@ async fn load() -> Result<Vec<Target>, String> {
     Ok(list)
 }
 
-/// `Err(true)` : Spotify demande une nouvelle autorisation.
-fn denied(error: &str) -> bool {
+/// Spotify demande une nouvelle autorisation.
+pub fn denied(error: &str) -> bool {
     error.contains("Spotify 403") && error.to_lowercase().contains("scope")
+}
+
+/// Redonne la main a Spotify pour une autorisation qui manque.
+#[component]
+pub fn Allow(why: &'static str, #[prop(into)] done: Callback<()>) -> impl IntoView {
+    let app = app();
+    let busy = RwSignal::new(false);
+    // Seule la derniere page ouverte compte.
+    let attempt = StoredValue::new(0);
+    let allow = move |_| {
+        attempt.update_value(|n| *n += 1);
+        let mine = attempt.get_value();
+        busy.set(true);
+        spawn_local(async move {
+            let id = theme::storage("clientId").unwrap_or_default();
+            let result = api::invoke("login", json!({ "clientId": id, "texts": login_texts() })).await;
+            let left = attempt.try_get_value();
+            if result.is_err() && left != Some(mine) {
+                return;
+            }
+            busy.try_set(false);
+            match result {
+                Ok(_) if left.is_some() => done.run(()),
+                Ok(_) => {}
+                Err(e) => app.fail(e),
+            }
+        });
+    };
+    view! {
+        <div class="picker-lock">
+            <h2>{txt("Une autorisation à donner")}</h2>
+            <p class="muted">{why}</p>
+            <button class="primary" on:click=allow>
+                {move || if busy.get() { txt("Rouvrir la page Spotify") } else { txt("Autoriser dans Spotify") }}
+            </button>
+        </div>
+    }
 }
 
 #[component]
@@ -82,7 +121,7 @@ pub fn Picker(track: Track) -> impl IntoView {
                 let id = if id.is_empty() {
                     let body = json!({ "name": name, "public": false });
                     let new = api::call("POST", "/me/playlists", &[], Some(body)).await?;
-                    new["id"].as_str().ok_or("Spotify n'a pas créé la playlist")?.to_string()
+                    new["id"].as_str().ok_or(txt("Spotify n'a pas créé la playlist"))?.to_string()
                 } else {
                     id
                 };
@@ -93,33 +132,11 @@ pub fn Picker(track: Track) -> impl IntoView {
             busy.try_set(false);
             match result {
                 Ok(_) => {
-                    app.say(format!("Ajouté à {name}"));
+                    app.say(tf("Ajouté à {}", &[&name]));
                     app.adding.try_set(None);
                 }
                 Err(e) if denied(&e) => {
                     locked.try_set(true);
-                }
-                Err(e) => app.fail(e),
-            }
-        });
-    };
-    // Seule la derniere page ouverte compte.
-    let attempt = StoredValue::new(0);
-    let allow = move |_| {
-        attempt.update_value(|n| *n += 1);
-        let mine = attempt.get_value();
-        busy.set(true);
-        spawn_local(async move {
-            let id = theme::storage("clientId").unwrap_or_default();
-            let result = api::invoke("login", json!({ "clientId": id })).await;
-            if result.is_err() && attempt.try_get_value() != Some(mine) {
-                return;
-            }
-            busy.try_set(false);
-            match result {
-                Ok(_) => {
-                    locked.try_set(false);
-                    app.say("C'est autorisé, choisis ta playlist");
                 }
                 Err(e) => app.fail(e),
             }
@@ -133,21 +150,21 @@ pub fn Picker(track: Track) -> impl IntoView {
             Ok(all) => {
                 let found: Vec<_> = all.into_iter().filter(|p| plain(&p.name).contains(&text)).collect();
                 let create = (!name.is_empty()).then(|| {
-                    let label = format!("Créer « {name} »");
+                    let label = tf("Créer « {} »", &[&name]);
                     view! {
                         <button class="mini" disabled=busy on:click=move |_| add(String::new(), name.clone())>
                             <span class="mini-icon"><Icon name="add"/></span>
-                            <div class="now"><strong>{label}</strong><span>"Nouvelle playlist privée"</span></div>
+                            <div class="now"><strong>{label}</strong><span>{txt("Nouvelle playlist privée")}</span></div>
                         </button>
                     }
                 });
                 let empty = (found.is_empty() && create.is_none())
-                    .then(|| view! { <p class="muted">"Aucune playlist à toi. Écris un nom pour en créer une."</p> });
+                    .then(|| view! { <p class="muted">{txt("Aucune playlist à toi. Écris un nom pour en créer une.")}</p> });
                 view! {
                     {empty}
                     {found.into_iter().map(|p| {
                         let (id, name) = (p.id, p.name.clone());
-                        let count = if p.total > 1 { format!("{} titres", p.total) } else { format!("{} titre", p.total) };
+                        let count = songs(p.total);
                         view! {
                             <button class="mini" disabled=busy on:click=move |_| add(id.clone(), name.clone())>
                                 {if p.cover.is_empty() {
@@ -168,27 +185,22 @@ pub fn Picker(track: Track) -> impl IntoView {
     view! {
         <div class="palette-veil" on:click=move |_| close()
             on:keydown=move |e| if e.key() == "Escape" { e.stop_propagation(); close() }>
-            <div class="palette picker glass" data-glass="" role="dialog" aria-label="Ajouter à une playlist" on:click=|e| e.stop_propagation()>
+            <div class="palette picker glass" data-glass="" role="dialog" aria-label=txt("Ajouter à une playlist") on:click=|e| e.stop_propagation()>
                 <header class="mini">
                     <img src=track.thumb alt=""/>
                     <div class="now"><strong>{track.name}</strong><span>{artists}</span></div>
-                    <button class="soft" on:click=move |_| close()>"Fermer"</button>
+                    <button class="soft" on:click=move |_| close()>{txt("Fermer")}</button>
                 </header>
                 {move || if locked.get() {
                     view! {
-                        <div class="picker-lock">
-                            <h2>"Une autorisation à donner"</h2>
-                            <p class="muted">"Pour modifier tes playlists, Spotify a besoin de ton accord. La page s'ouvre dans ton navigateur, et c'est une seule fois."</p>
-                            <button class="primary" on:click=allow>
-                                {move || if busy.get() { "Rouvrir la page Spotify" } else { "Autoriser dans Spotify" }}
-                            </button>
-                        </div>
+                        <Allow why=txt("Pour modifier tes playlists, Spotify a besoin de ton accord. La page s'ouvre dans ton navigateur, et c'est une seule fois.")
+                            done=move || { locked.set(false); app.say(txt("C'est autorisé, choisis ta playlist")) }/>
                     }.into_any()
                 } else {
                     view! {
                         <label class="palette-field">
                             <Icon name="search"/>
-                            <input node_ref=field placeholder="Cherche une playlist ou crée-en une" aria-label="Chercher ou créer une playlist"
+                            <input node_ref=field placeholder=txt("Cherche une playlist ou crée-en une") aria-label=txt("Chercher ou créer une playlist")
                                 spellcheck="false" maxlength="100" prop:value=query
                                 on:input:target=move |ev| query.set(ev.target().value())/>
                         </label>

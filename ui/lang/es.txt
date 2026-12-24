@@ -1,0 +1,486 @@
+Elige tu idioma
+Puedes cambiarlo cuando quieras en Apariencia.
+Idioma
+Continuar
+¡Listo!
+Ya estás conectado. Puedes cerrar esta pestaña y volver a Lagon.
+Conexión rechazada
+Vuelve a Lagon para intentarlo de nuevo.
+Aquí no hay nada
+Vuelve a Lagon.
+Dirección copiada
+No se pudo copiar, selecciona la dirección a mano
+La página de inicio de sesión de Spotify está abierta en tu navegador. Haz clic en Aceptar y Lagon volverá solo.
+Conecta tu cuenta de Spotify Premium. Solo tendrás que hacerlo una vez.
+Volver a abrir la página
+Iniciar sesión con Spotify
+Cambiar el Client ID
+La primera vez, Spotify pide una clave personal y gratuita. Son dos minutos.
+Abre la página de Spotify. Pon Lagon como nombre, una descripción, y marca *Web API* y *Web Playback SDK*.
+Abrir la página de Spotify
+En *Redirect URIs*, pega esta dirección, haz clic en Add y guarda.
+Copiar
+Copia el *Client ID* que aparece y pégalo aquí. El inicio de sesión se abre solo.
+Inicio
+Buscar
+Playlists
+Canciones que te gustan
+Letras
+Amigos
+Ecualizador
+Apariencia
+Páginas
+Atrás
+Cargando
+Escuchar {}
+Vista previa
+Vista previa de {}
+Añadir a la cola
+Añadir a una playlist
+Enviar a un amigo
+Hola
+Buenas noches
+Aquí aparecerá lo último que escuches.
+Tus playlists
+Escuchado recientemente
+En bucle este mes
+Canción, artista, álbum o playlist
+Buscar
+Escribe unas letras para buscar en todo Spotify.
+Sin resultados. Revisa la ortografía o prueba con el nombre del artista.
+Canciones
+Artistas
+Álbumes
+Todavía no tienes playlists en Spotify.
+Reintentar
+Mostrar más
+Tu colección
+Playlist
+Álbum
+Spotify no comparte el contenido de esta playlist con otras apps. Aun así puedes ponerla con Escuchar.
+{} de {}
+Escuchar
+Aquí no hay nada por ahora.
+Artista no encontrado
+Artista
+Para escuchar
+Álbumes y sencillos
+No hay álbumes disponibles.
+Editar la letra
+Sincronizar la letra
+Añadir la letra
+¿Mostrar las letras?
+Vienen de LRCLIB, una base abierta y gratuita. Se le enviarán el título, el artista, el álbum y la duración de cada canción que escuches.
+Ten en cuenta: las reglas de Spotify para desarrolladores prohíben añadir letras de otro servicio.
+Activar las letras
+No hay música sonando
+Pon una canción y su letra aparecerá aquí.
+Letra sin sincronizar
+Instrumental
+Sin letra, disfruta de la música.
+Letra no encontrada
+LRCLIB todavía no tiene esta canción. Puedes añadir su letra con el botón de debajo del disco.
+Letra no disponible
+Tema aplicado
+Este texto no es un tema válido
+Tema copiado
+Tu vinilo
+Estilo de vinilo
+Colores
+Acento
+Fondo
+Brillo
+Texto
+Ambiente automático
+Portada de fondo
+Cristal
+Tinte
+Desenfoque
+Efecto lupa
+Redondeo
+Texto y letras
+Fuente
+Tamaño de las letras
+Inclinación
+Letras (LRCLIB)
+Disposición
+Menú a la derecha
+Reproductor arriba
+Visualizador
+Animaciones
+Modo ligero (PC lento)
+Tu CSS
+CSS personalizado
+Compartir un tema
+Tema para importar
+Pega un tema aquí
+Copiar mi tema
+Aplicar este tema
+Restablecer todo
+Cuenta y versión
+Buscar actualizaciones
+Repetir la visita
+Cerrar sesión de Spotify
+Ninguno
+Mayús
+Espacio
+Re Pág
+Av Pág
+Añade Ctrl o Alt a la combinación
+Atajos en todo Windows
+Ya lo usa otro programa
+Pulsa las teclas…
+Haz clic y escribe tu combinación. Retroceso la borra, Esc cancela.
+Estado de Discord
+Mostrar lo que escucho
+Tu canción aparece en tu perfil cuando Discord está abierto en este PC.
+Bienvenido a Lagon
+Tu música de Spotify, en una app a tu gusto. ¿Damos una vuelta de un minuto?
+Todo empieza aquí
+Tu inicio, la búsqueda, tus playlists, tus artistas y tus canciones favoritas. El resto lo vemos ahora mismo.
+El reproductor
+Te sigue en todas las páginas. El + guarda la canción en una playlist, y también puedes ver lo que sigue, cambiar de dispositivo o abrir el minirreproductor.
+reproducir o pausar
+El vinilo y las letras
+El disco se mueve con la música. Las letras pasan al lado si las activas.
+pantalla completa
+Tus amigos
+Si activas esta página, recibes tu ID de Lagon. Intercámbialo con un amigo para chatear, y enviaos canciones, playlists y stickers.
+Tu sonido
+Elige un ajuste, como Graves potentes o Gaming, o mueve los controles. Tu ajuste se guarda en Personal.
+A tu manera
+Vinilo o casete, colores, cristal, disposición: aquí se cambia todo. Más abajo también puedes quitar el estado de Discord, que muestra a tus amigos lo que escuchas.
+Te toca
+Dos atajos para recordar. Puedes repetir esta visita desde Apariencia.
+encontrar una canción o una acción
+Ctrl + Alt + Espacio
+pausar desde cualquier app
+Visita de Lagon
+Omitir
+Vamos
+Terminar
+Siguiente
+Omitir la visita
+No suena nada
+Elige una canción para empezar
+Reproductor
+Abrir la letra
+Aleatorio
+Anterior
+Pausa
+Reproducir
+Repetir
+Repetición desactivada
+Repetir la lista
+Repetir la canción
+Posición en la canción
+Me gusta
+Cola
+Dispositivos
+Minirreproductor
+Pantalla completa (F11)
+Pantalla completa
+Volumen
+A continuación
+La cola está vacía. Añade una canción con el botón de cola de cualquier lista.
+Dispositivo
+Sonando
+Escuchar aquí
+Escuchar en
+Ningún dispositivo. Abre la app de Spotify en tu PC o tu teléfono y vuelve a abrir este menú.
+Volver a Lagon
+Windows bloqueó la instalación
+Descargar a mano
+Lagon {} está lista
+Instalando…
+Actualizar
+Más tarde
+Reproducir o pausar
+Canción siguiente
+Canción anterior
+Reproducción aleatoria
+Activar o desactivar
+Cambiar de modo
+Me gusta esta canción
+Añadir o quitar
+Añadir esta canción a una playlist
+Canción actual
+Enviar esta canción a un amigo
+Siempre en primer plano
+Ver lo que sigue
+Cambiar de dispositivo
+Escuchar en otro sitio
+Página
+Lo básico de Lagon
+Apariencia y ajustes
+Canción · {}
+Paleta rápida
+Una canción, un artista, una acción…
+Buscar o lanzar una acción
+Nada por ahora. Sigue escribiendo o prueba otra palabra.
+Sin nombre
+Spotify no creó la playlist
+Añadido a {}
+Autorizado, elige tu playlist
+Crear «{}»
+Nueva playlist privada
+No tienes playlists propias. Escribe un nombre para crear una.
+Cerrar
+Falta un permiso
+Para modificar tus playlists, Spotify necesita tu permiso. La página se abre en tu navegador, y es una sola vez.
+Volver a abrir la página de Spotify
+Autorizar en Spotify
+Busca una playlist o crea una
+Buscar o crear una playlist
+Spotify no muestra el contenido de esta playlist a otras apps. Aun así puedes escucharla.
+{} canciones
+{} canción
+Todavía no hay nada dentro.
+y {} canciones más
+y 1 canción más
+Abrir
+Cerrar la vista previa
+No se pudo guardar esta letra: la memoria de la app está llena
+Letra guardada
+Tu letra se ha eliminado
+Letra de «{}»
+Pega el texto o escríbelo, una frase por línea. Después, sincroniza cada frase con la música usando Espacio.
+Una frase por línea
+Sincronizar con Espacio
+Guardar
+Cancelar
+Eliminar
+En pausa: pulsa P para seguir
+Pulsa Espacio justo cuando empiece esta frase
+Espacio al principio de cada frase
+{} de {}
+«{}» ya no está sonando
+Ponla otra vez para sincronizar desde el principio, o guarda lo que ya está hecho.
+← Frase anterior
+Pausa (P)
+Seguir (P)
+Empezar de nuevo
+Guardar así
+Volver al texto
+Neutro
+Graves potentes
+Graves extremos
+Gaming
+Voces claras
+Agudos claros
+Rap
+Electrónica
+Rock
+Pop
+Acústico
+Noche
+Personal
+Modo DJ
+Desactivado
+Activo en tu música
+Esperando una canción
+Guardar este ajuste
+Salir
+Poner a cero
+Activar el ecualizador
+{} hercios
+Estás escuchando en otro dispositivo: el ecualizador solo actúa sobre el sonido de Lagon.
+Ajustes predefinidos
+Elige una banda para empezar
+1 banda en mano
+{} bandas en mano
+Elegir una banda o soltarla. Tecla mantenida: solo mientras pulsas.
+Subir o bajar. Con Mayús va más rápido.
+Cortar o subir al máximo mientras pulsas.
+Elegir todas, o volver al punto de partida.
+Esc
+Salir y recuperar tu ajuste.
+Clásico
+De color
+Transparente
+Ilustrado
+Casete
+Laguna
+Brasa
+Huerto
+Medianoche
+Escarcha
+Subir el volumen
+Bajar el volumen
+Tu sesión de Spotify ha caducado, vuelve a conectarte
+Ningún dispositivo listo: abre la app de Spotify y elígela aquí
+«{}» añadida a la cola
+El minirreproductor solo existe en la app de Windows
+Abrir en Spotify
+Lagon está al día
+No se pueden buscar actualizaciones ahora mismo
+La actualización ha fallado: {}
+Error del reproductor
+El ecualizador y el visualizador cortaban el sonido: se han desactivado, vuelve a poner tu canción
+Necesitas Spotify Premium para escuchar aquí
+Spotify rechazó el reproductor, vuelve a conectarte
+El sonido no puede salir de aquí: abre la app de Spotify y la controlaré yo
+Sin apodo
+Tu ID ya no se reconoce
+El servidor ya no encuentra tu cuenta. Puedes empezar con un ID nuevo, pero tendrás que volver a añadir a tus amigos.
+Crear un ID nuevo
+El servidor de amigos está dormido
+Lagon lo sigue intentando solo. Tu música sigue funcionando.
+Escucha con tus amigos
+Chatead y enviaos canciones, playlists y stickers. Al activar esta página, recibes un ID de Lagon para dar a tus amigos.
+Activar amigos
+Tu apodo, tu lista de amigos y tus mensajes se guardan entonces en el servidor de Lagon, sin cifrado de extremo a extremo. Puedes borrarlo todo en Apariencia.
+Tu ID de Lagon es {}. Elige el apodo que verán tus amigos.
+Tu apodo
+Tus mensajes pasan por el servidor de Lagon y se guardan allí. No están cifrados de extremo a extremo: no pongas nada secreto.
+quiere añadirte
+Aceptar
+Aceptar a {}
+Rechazar
+Rechazar a {}
+Solicitud enviada
+Cancelar la solicitud
+Nadie por ahora. Da tu ID a un amigo o escribe el suyo.
+Elige a alguien para chatear y enviarle música.
+No se pudo copiar el ID
+Guardar el apodo
+Cambiar de apodo
+Copiar mi ID
+¡ID copiado!
+Sin conexión, nuevo intento pronto…
+ID de un amigo
+ID de un amigo para añadir
+Añadir
+Añadir a este amigo
+Tú: {}
+¡Di hola!
+Hoy
+Ayer
+En línea
+Desconectado
+Opciones
+Quitar
+Bloquear
+Cerrar las opciones
+¿Bloquear a {}?
+¿Quitar a {}?
+Sí
+No
+Mensajes anteriores
+Enviar este sticker
+¿Primer mensaje? Envíale un saludo.
+Canción ilegible
+No enviado. Reintentar
+Stickers
+Enviar música
+Escribe un mensaje
+Mensaje
+Enviar
+Música para enviar
+Una canción, un álbum, una playlist
+Buscar música para enviar
+Ahora mismo
+Sin resultados.
+Primero añade a un amigo
+Intercambiad vuestros ID en la página Amigos y podréis enviaros música.
+Abrir la página Amigos
+Enviado
+¿Borrar tu ID, tus amigos y tus mensajes?
+Sí, borrar todo
+Eliminar mi cuenta de Amigos
+No se puede contactar con el servidor de amigos, inténtalo en un momento
+Sticker
+Mensaje de una versión más reciente de Lagon
+{} quiere añadirte como amigo
+{} y tú ya sois amigos
+Hola
+Me encanta
+Me parto
+A bailar
+Es fuego
+Tranqui
+Bien hecho
+Fiesta
+¡¿Qué?!
+A dormir
+Triste
+Con rabia
+Este sticker existe en una versión más reciente de Lagon
+Error desconocido
+No se puede contactar con Spotify: {}
+Conexión rechazada ({}): {}
+No se pudo abrir el navegador: {}
+Spotify lo rechazó: {}
+Demasiadas peticiones a Spotify, inténtalo en {} segundos
+Spotify {}: sin detalles
+No se puede leer el almacén de Windows: {}
+El servicio de letras respondió {}
+Falta el Client ID
+Inicio de sesión abandonado tras 3 minutos
+Spotify no dio un refresh token
+No se puede contactar con Spotify, revisa tu conexión
+Ventana no encontrada
+La app ya está al día
+Windows no pudo guardar tu ID
+No se puede contactar con el servicio de letras
+Demasiadas peticiones de letras, inténtalo en un minuto
+Reproductor sin conexión, reconectando…
+Pulsa reproducir para iniciar el sonido
+El reproductor no está listo
+Elige primero tu apodo
+Ya sois amigos
+Nadie tiene este ID, revísalo
+Tu lista de amigos está llena
+Ya no sois amigos
+El servidor de Lagon tuvo un problema
+¡Con calma! Inténtalo dentro de un ratito
+Hace falta al menos una letra
+Un ID tiene 8 letras y números, como 7KQ4-M2XD
+Es tu propio ID
+ID no válido
+Mensaje no válido
+Este mensaje no se puede enviar
+Ahora sigues a {}
+Ya no sigues a {}
+Dejar de seguir a {}
+Seguir a {}
+Siguiendo
+Seguir
+Ningún artista con ese nombre.
+Aún no sigues a nadie. Busca un artista arriba y síguelo: sus novedades aparecerán aquí.
+Para ver y cambiar a quién sigues, Spotify necesita tu permiso. La página se abre en tu navegador, y es una sola vez.
+Encontrar un artista para seguir
+Novedades
+Lo que han publicado tus artistas en los últimos tres meses.
+Artistas que sigues
+Los escuchas a menudo
+Escuchar juntos
+Con un amigo, al mismo tiempo
+La escucha en grupo se hace en Lagon: has salido de ella
+Invitación enviada
+La escucha en grupo ha terminado
+{} escucha contigo
+{} ha salido de la escucha
+{} reanuda la música
+{} ha pausado la música
+{} elige la música
+{} te invita a escuchar juntos
+Oiréis y controlaréis la misma música
+Unirse
+Esperando a tus amigos…
+Estáis escuchando juntos
+Sincronizando…
+Esta canción no se reproduce en tu equipo
+Tú, llevas la música
+Tú
+Lleva la música
+Escucha contigo
+La misma música, en el mismo momento, cada uno con su cuenta de Spotify Premium. Todos pueden pausar, pasar a la siguiente canción o elegir otra.
+Activa primero la página Amigos.
+No hay más amigos en línea por ahora.
+Invitar
+Salir de la escucha
+Esta escucha ha terminado
+Ya sois 8, está completo
+Esta canción no se puede compartir
+Acción desconocida

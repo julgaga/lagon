@@ -26,7 +26,7 @@ pub async fn open_mini(app: AppHandle) -> Result<()> {
         return mini.set_focus().map_err(text);
     }
     let mini = WebviewWindowBuilder::new(&app, "mini", WebviewUrl::App("index.html".into()))
-        .title("Lagon, mini-lecteur")
+        .title("Lagon mini")
         .initialization_script("window.LAGON_MINI = true")
         .use_https_scheme(true)
         .inner_size(400.0, 156.0)

@@ -8,6 +8,9 @@ Client Spotify de bureau pour Windows, rapide et entièrement personnalisable. I
 - Paroles synchronisées, et les tiennes à caler avec Espace
 - Égaliseur avec préréglages et mode DJ au clavier
 - Page Amis : messages, stickers, partage de titres et de playlists (à activer)
+- Écoute à plusieurs en temps réel, chacun avec son compte Premium
+- Onglet Artistes : abonnements Spotify et nouveautés
+- 15 langues, anglais par défaut
 - Mini-lecteur, palette rapide, raccourcis globaux, statut Discord
 - Couleurs, verre, disposition et CSS au choix
 
@@ -26,8 +29,11 @@ Tauri 2 (Rust), et interface Leptos (Rust compilé en WebAssembly).
 - `ui/src/state.rs` : lecture, appareils, état global
 - `ui/src/pages.rs`, `player.rs`, `theme.rs`, `lrc.rs` : pages, lecteur, thèmes, format des paroles
 - `ui/src/words.rs` : paroles ajoutées à la main et calées avec Espace, gardées sur l'ordinateur
-- `relais/` : serveur des amis (IDs, demandes, messages) ; `src-tauri/src/social.rs` lui parle
+- `relais/` : serveur des amis (IDs, demandes, messages, écoutes à plusieurs) ; `src-tauri/src/social.rs` lui parle
 - `ui/src/social.rs`, `friends.rs`, `stickers.rs` : état des amis, page Amis et partage, stickers animés
+- `ui/src/together.rs`, `relais/src/salons.rs` : écoute à plusieurs et synchronisation
+- `ui/src/artists.rs` : artistes suivis et nouveautés
+- `ui/src/i18n.rs`, `language.rs`, `ui/lang/` : textes dans les 15 langues, choix de la langue
 - `ui/src/dj.rs` : mode DJ de l'égaliseur
 - `ui/src/search.rs` : recherche au fil de la frappe
 - `ui/src/peek.rs` : aperçu d'une playlist ou d'un album, joint aussi aux messages

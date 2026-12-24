@@ -107,6 +107,20 @@ impl Base {
         Ok(())
     }
 
+    pub fn nom(&self, id: &str) -> String {
+        self.0.query_row("SELECT nom FROM gens WHERE id = ?1", [id], |l| l.get(0)).unwrap_or_default()
+    }
+
+    /// Un nom au hasard, impossible a deviner.
+    pub fn code_salon() -> String {
+        hasard::<16>().iter().map(|o| format!("{o:02x}")).collect()
+    }
+
+    /// L'un des deux a bloque l'autre.
+    pub fn faches(&self, a: &str, b: &str) -> Res<bool> {
+        self.existe("SELECT 1 FROM blocages WHERE (par = ?1 AND qui = ?2) OR (par = ?2 AND qui = ?1)", a, b)
+    }
+
     fn liste(&self, sql: &str, id: &str) -> Res<Vec<String>> {
         let mut r = self.0.prepare_cached(sql)?;
         let ids = r.query_map([id], |l| l.get(0))?.collect::<Result<_, _>>()?;
@@ -128,7 +142,7 @@ impl Base {
         Ok(self.0.prepare_cached(sql)?.exists([a, b])?)
     }
 
-    fn sont_amis(&self, a: &str, b: &str) -> Res<bool> {
+    pub fn sont_amis(&self, a: &str, b: &str) -> Res<bool> {
         self.existe("SELECT 1 FROM amis WHERE a = ?1 AND b = ?2", a, b)
     }
 

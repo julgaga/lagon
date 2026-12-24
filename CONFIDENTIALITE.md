@@ -11,6 +11,7 @@ Lagon n'a ni publicité, ni statistiques, ni compte obligatoire. Voici tout ce q
 
 - **Paroles (LRCLIB)** : le titre, l'artiste, l'album et la durée des morceaux écoutés sont envoyés à lrclib.net. À couper dans Apparence.
 - **Page Amis** : ton ID, ton pseudo, ta liste d'amis et tes messages sont gardés sur le serveur de Lagon, tenu par l'auteur de l'appli. Tes amis voient quand tu es en ligne. Les messages ne sont pas chiffrés de bout en bout : l'auteur pourrait techniquement les lire. Le serveur ne note pas ton adresse IP ; il la garde en mémoire une heure au plus pour limiter les inscriptions abusives. Le bouton « Supprimer mon compte Amis », dans Apparence, efface tout, sauf d'une copie de secours remplacée toutes les 12 heures.
+- **Écouter ensemble** : pendant que tu écoutes avec des amis, le titre en cours, sa position et les pauses passent par le serveur de Lagon pour que tout le monde reste calé, et les participants les voient. Ils restent en mémoire seulement et sont effacés à la fin de l'écoute.
 
 ## Sur ton ordinateur
 

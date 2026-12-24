@@ -22,6 +22,8 @@ pub struct Song {
     album: String,
     cover: String,
     url: String,
+    /// Texte du bouton, dans la langue choisie.
+    button: String,
     /// Debut et fin, en secondes Unix.
     start: i64,
     end: i64,
@@ -68,7 +70,7 @@ fn show(client: &mut DiscordIpcClient, song: Option<&Song>) -> bool {
         .details(fit(&song.title))
         .state(fit(&song.artists))
         .timestamps(Timestamps::new().start(song.start).end(song.end))
-        .buttons(vec![Button::new("Ouvrir dans Spotify", song.url.clone())]);
+        .buttons(vec![Button::new(song.button.clone(), song.url.clone())]);
     if song.cover.starts_with("https://") {
         activity = activity.assets(Assets::new().large_image(song.cover.clone()).large_text(fit(&song.album))
             // Image `lagon` deposee dans l'application Discord ; absente, rien ne s'affiche.

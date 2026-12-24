@@ -3256,7 +3256,7 @@ dependencies = [
 
 [[package]]
 name = "spotify-rust"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "base64 0.22.1",
  "discord-rich-presence",

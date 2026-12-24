@@ -4,6 +4,7 @@ use serde_json::Value;
 use crate::{
     api::{Card, Track},
     eq::PRESETS,
+    i18n::{tf, txt},
     pages::{waiting, Icon},
     search::Finder,
     social::Shared,
@@ -26,37 +27,39 @@ fn action(icon: &'static str, title: &str, sub: &str, run: impl Fn() + Send + Sy
 
 fn actions(app: App) -> Vec<Entry> {
     let mut list = vec![
-        action("play", "Lecture ou pause", "Espace", move || app.toggle()),
-        action("next", "Titre suivant", "N", move || app.next()),
-        action("previous", "Titre précédent", "P", move || app.previous()),
-        action("shuffle", "Lecture aléatoire", "Activer ou couper", move || app.toggle_shuffle()),
-        action("repeat", "Répéter", "Changer de mode", move || app.cycle_repeat()),
-        action("heart", "J'aime ce titre", "Ajouter ou retirer", move || app.toggle_like()),
-        action("add", "Ajouter ce titre à une playlist", "Titre en cours", move || app.adding.set(app.track.get_untracked())),
-        action("send", "Envoyer ce titre à un ami", "Titre en cours", move || app.social.sharing.set(app.track.get_untracked().map(Shared::Track))),
-        action("equalizer", "Visualiseur", "Activer ou couper", move || app.set_visual(!app.visual.get_untracked())),
-        action("mini", "Mini-lecteur", "Toujours au premier plan", move || app.open_mini()),
-        action("full", "Plein écran", "F11", move || app.set_full(true)),
-        action("queue", "File d'attente", "Voir la suite", move || app.panel.set(Panel::Queue)),
-        action("device", "Changer d'appareil", "Écouter ailleurs", move || app.panel.set(Panel::Devices)),
-        action("home", "Accueil", "Page", move || app.go(Route::Home)),
-        action("library", "Playlists", "Page", move || app.go(Route::Library)),
-        action("heart", "Titres likés", "Page", move || app.go(Route::Liked)),
-        action("lyrics", "Paroles", "L", move || app.go(Route::Lyrics)),
-        action("friends", "Amis", "Page", move || app.go(Route::Friends)),
-        action("equalizer", "Égaliseur", "Page", move || app.go(Route::Equalizer)),
-        action("full", "Revoir la visite", "Les bases de Lagon", move || app.tour.set(true)),
-        action("settings", "Apparence et réglages", "Page", move || app.go(Route::Settings)),
+        action("play", txt("Lecture ou pause"), txt("Espace"), move || app.toggle()),
+        action("next", txt("Titre suivant"), "N", move || app.next()),
+        action("previous", txt("Titre précédent"), "P", move || app.previous()),
+        action("shuffle", txt("Lecture aléatoire"), txt("Activer ou couper"), move || app.toggle_shuffle()),
+        action("repeat", txt("Répéter"), txt("Changer de mode"), move || app.cycle_repeat()),
+        action("heart", txt("J'aime ce titre"), txt("Ajouter ou retirer"), move || app.toggle_like()),
+        action("add", txt("Ajouter ce titre à une playlist"), txt("Titre en cours"), move || app.adding.set(app.track.get_untracked())),
+        action("send", txt("Envoyer ce titre à un ami"), txt("Titre en cours"), move || app.social.sharing.set(app.track.get_untracked().map(Shared::Track))),
+        action("equalizer", txt("Visualiseur"), txt("Activer ou couper"), move || app.set_visual(!app.visual.get_untracked())),
+        action("mini", txt("Mini-lecteur"), txt("Toujours au premier plan"), move || app.open_mini()),
+        action("full", txt("Plein écran"), "F11", move || app.set_full(true)),
+        action("queue", txt("File d'attente"), txt("Voir la suite"), move || app.panel.set(Panel::Queue)),
+        action("device", txt("Changer d'appareil"), txt("Écouter ailleurs"), move || app.panel.set(Panel::Devices)),
+        action("headphones", txt("Écouter ensemble"), txt("Avec un ami, en même temps"), move || app.panel.set(Panel::Together)),
+        action("home", txt("Accueil"), txt("Page"), move || app.go(Route::Home)),
+        action("library", txt("Playlists"), txt("Page"), move || app.go(Route::Library)),
+        action("artists", txt("Artistes"), txt("Page"), move || app.go(Route::Artists)),
+        action("heart", txt("Titres likés"), txt("Page"), move || app.go(Route::Liked)),
+        action("lyrics", txt("Paroles"), "L", move || app.go(Route::Lyrics)),
+        action("friends", txt("Amis"), txt("Page"), move || app.go(Route::Friends)),
+        action("equalizer", txt("Égaliseur"), txt("Page"), move || app.go(Route::Equalizer)),
+        action("full", txt("Revoir la visite"), txt("Les bases de Lagon"), move || app.tour.set(true)),
+        action("settings", txt("Apparence et réglages"), txt("Page"), move || app.go(Route::Settings)),
     ];
     list.extend(PRESETS.iter().map(|(name, _)| {
-        action("equalizer", name, "Égaliseur", move || app.eq.update(|e| e.choose(name)))
+        action("equalizer", txt(name), txt("Égaliseur"), move || app.eq.update(|e| e.choose(name)))
     }));
     list
 }
 
 fn found(app: App, v: &Value) -> Vec<Entry> {
     let tracks = Track::list(&v["tracks"]["items"]).into_iter().map(|t| {
-        let (title, sub, cover) = (t.name.clone(), format!("Titre · {}", t.artists()), t.thumb.clone());
+        let (title, sub, cover) = (t.name.clone(), tf("Titre · {}", &[&t.artists()]), t.thumb.clone());
         let run = Callback::new(move |()| app.play_tracks(std::slice::from_ref(&t), 0));
         Entry { icon: "play", cover, title, sub, run }
     });
@@ -70,18 +73,8 @@ fn found(app: App, v: &Value) -> Vec<Entry> {
 
 /// Minuscules sans accents, pour que « repeter » trouve « Répéter ».
 pub fn plain(text: &str) -> String {
-    text.to_lowercase()
-        .chars()
-        .map(|c| match c {
-            'é' | 'è' | 'ê' | 'ë' => 'e',
-            'à' | 'â' => 'a',
-            'î' | 'ï' => 'i',
-            'ô' => 'o',
-            'û' | 'ù' => 'u',
-            'ç' => 'c',
-            other => other,
-        })
-        .collect()
+    let split = String::from(js_sys::JsString::from(text.to_lowercase()).normalize("NFD"));
+    split.chars().filter(|c| !('\u{300}'..='\u{36f}').contains(c)).map(|c| if c == 'đ' { 'd' } else { c }).collect()
 }
 
 #[component]
@@ -136,10 +129,10 @@ pub fn Palette() -> impl IntoView {
     });
     view! {
         <div class="palette-veil" on:click=move |_| app.palette.set(false)>
-            <div class="palette glass" data-glass="" role="dialog" aria-label="Palette rapide" on:click=|e| e.stop_propagation()>
+            <div class="palette glass" data-glass="" role="dialog" aria-label=txt("Palette rapide") on:click=|e| e.stop_propagation()>
                 <label class="palette-field">
                     <Icon name="search"/>
-                    <input node_ref=field placeholder="Un titre, un artiste, une action…" aria-label="Rechercher ou lancer une action"
+                    <input node_ref=field placeholder=txt("Un titre, un artiste, une action…") aria-label=txt("Rechercher ou lancer une action")
                         spellcheck="false" maxlength="200" on:keydown=on_key
                         on:input:target=move |ev| { query.set(ev.target().value()); chosen.set(0); }/>
                 </label>
@@ -150,7 +143,7 @@ pub fn Palette() -> impl IntoView {
                             return waiting();
                         }
                         if list.is_empty() {
-                            return view! { <p class="muted">"Rien pour l'instant. Continue d'écrire ou change de mot."</p> }.into_any();
+                            return view! { <p class="muted">{txt("Rien pour l'instant. Continue d'écrire ou change de mot.")}</p> }.into_any();
                         }
                         list.into_iter().enumerate().map(|(i, entry)| {
                             let click = entry.clone();

@@ -23,7 +23,8 @@ const SCOPES: &str = "streaming user-read-email user-read-private \
                       user-read-recently-played user-top-read \
                       user-library-read user-library-modify \
                       playlist-read-private playlist-read-collaborative \
-                      playlist-modify-private playlist-modify-public";
+                      playlist-modify-private playlist-modify-public \
+                      user-follow-read user-follow-modify";
 /// Prefixe reconnu par l'interface pour revenir a l'ecran de connexion.
 const EXPIRED: &str = "SESSION_EXPIREE";
 const LOGIN_TIMEOUT: Duration = Duration::from_secs(180);
@@ -156,11 +157,21 @@ async fn request_token(
     response.json().await.map_err(|e| e.to_string())
 }
 
+/// Titre et phrase de la page affichee dans le navigateur, dans la langue choisie.
+#[derive(Deserialize)]
+pub struct Texts {
+    lang: String,
+    done: (String, String),
+    refused: (String, String),
+    nothing: (String, String),
+}
+
 #[tauri::command]
 pub async fn login(
     app: AppHandle,
     auth: State<'_, Auth>,
     client_id: String,
+    texts: Texts,
 ) -> Result<(), String> {
     let client_id = client_id.trim().to_string();
     if client_id.is_empty() {
@@ -194,7 +205,7 @@ pub async fn login(
         .open_url(url.as_str(), None::<&str>)
         .map_err(|e| format!("Impossible d'ouvrir le navigateur : {e}"))?;
 
-    let code = timeout(LOGIN_TIMEOUT, wait_for_code(&listener, &state))
+    let code = timeout(LOGIN_TIMEOUT, wait_for_code(&listener, &state, &texts))
         .await
         .map_err(|_| "Connexion abandonnée après 3 minutes".to_string())??;
 
@@ -231,9 +242,9 @@ pub fn open_dashboard(app: AppHandle) -> Result<(), String> {
 }
 
 /// Page affichee dans le navigateur a la fin de la connexion.
-fn result_page(title: &str, text: &str) -> String {
+fn result_page(lang: &str, (title, text): &(String, String)) -> String {
     format!(
-        "<!doctype html><html lang=\"fr\"><meta charset=\"utf-8\"><title>Lagon</title>\
+        "<!doctype html><html lang=\"{lang}\"><meta charset=\"utf-8\"><title>Lagon</title>\
          <style>body{{margin:0;height:100vh;display:grid;place-content:center;text-align:center;\
          font:17px/1.5 'Segoe UI',system-ui,sans-serif;color:#a3adb2;\
          background:radial-gradient(circle at 50% 30%,#345c62,#050708 65%)}}\
@@ -278,7 +289,7 @@ pub async fn access_token(auth: State<'_, Auth>) -> Result<String, String> {
     auth.token().await
 }
 
-async fn wait_for_code(listener: &TcpListener, state: &str) -> Result<String, String> {
+async fn wait_for_code(listener: &TcpListener, state: &str, texts: &Texts) -> Result<String, String> {
     loop {
         let (mut stream, _) = listener.accept().await.map_err(|e| e.to_string())?;
         // Une connexion muette du navigateur ne doit pas bloquer la suivante.
@@ -288,9 +299,9 @@ async fn wait_for_code(listener: &TcpListener, state: &str) -> Result<String, St
             _ => None,
         };
         let (status, text) = match &result {
-            Some(Ok(_)) => ("200 OK", result_page("C'est bon !", "Tu es connecté. Tu peux fermer cet onglet et revenir dans Lagon.")),
-            Some(Err(_)) => ("400 Bad Request", result_page("Connexion refusée", "Reviens dans Lagon pour réessayer.")),
-            None => ("404 Not Found", result_page("Rien ici", "Reviens dans Lagon.")),
+            Some(Ok(_)) => ("200 OK", result_page(&texts.lang, &texts.done)),
+            Some(Err(_)) => ("400 Bad Request", result_page(&texts.lang, &texts.refused)),
+            None => ("404 Not Found", result_page(&texts.lang, &texts.nothing)),
         };
         let response = format!(
             "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\n\

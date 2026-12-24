@@ -1,8 +1,11 @@
 mod api;
+mod artists;
 mod color;
 mod dj;
 mod eq;
 mod friends;
+mod i18n;
+mod language;
 mod lrc;
 mod mini;
 mod pages;
@@ -15,9 +18,11 @@ mod social;
 mod state;
 mod stickers;
 mod theme;
+mod together;
 mod tour;
 mod words;
 
+use i18n::{tf, txt};
 use leptos::prelude::*;
 use pages::{Login, Nav, Page};
 use player::{Panels, PlayerBar};
@@ -37,7 +42,10 @@ fn MiniRoot() -> impl IntoView {
     let app = App::new();
     provide_context(app);
     app.start_mini();
-    view! { <mini::Mini/> }
+    move || {
+        app.lang.track();
+        view! { <mini::Mini/> }
+    }
 }
 
 #[component]
@@ -49,7 +57,7 @@ fn Root() -> impl IntoView {
 
     view! {
         <Backdrop/>
-        {move || match app.logged.get() {
+        {move || if app.choosing.get() { view! { <language::Chooser/> }.into_any() } else { app.lang.track(); match app.logged.get() {
             None => view! { <div class="boot"><div class="disc spin"></div></div> }.into_any(),
             Some(false) => view! { <Login/> }.into_any(),
             Some(true) => view! {
@@ -58,15 +66,17 @@ fn Root() -> impl IntoView {
                     <Page/>
                     <PlayerBar/>
                     <Panels/>
+                    <together::Bubble/>
                 </div>
                 {move || app.palette.get().then(|| view! { <palette::Palette/> })}
                 {move || app.adding.get().map(|track| view! { <picker::Picker track/> })}
                 {move || app.peek.get().map(|peek| view! { <peek::Peeker peek/> })}
                 {move || app.social.sharing.get().map(|shared| view! { <friends::Sharer shared/> })}
                 <UpdateBanner/>
+                <together::Invites/>
                 {move || app.tour.get().then(|| view! { <tour::Tour/> })}
             }.into_any(),
-        }}
+        } }}
         <div class="toasts" role="status">
             {move || app.toast.get().map(|(_, text)| view! { <p class="toast">{text}</p> })}
         </div>
@@ -82,18 +92,18 @@ fn UpdateBanner() -> impl IntoView {
         <aside class="update glass" data-glass="" role="status">
             {move || if app.update_failed.get() {
                 view! {
-                    <span>"Windows a bloqué l'installation"</span>
-                    <button class="primary" on:click=move |_| app.download_update()>"Télécharger à la main"</button>
+                    <span>{txt("Windows a bloqué l'installation")}</span>
+                    <button class="primary" on:click=move |_| app.download_update()>{txt("Télécharger à la main")}</button>
                 }.into_any()
             } else {
                 view! {
-                    <span>"Lagon " {version.clone()} " est prête"</span>
+                    <span>{tf("Lagon {} est prête", &[&version])}</span>
                     <button class="primary" disabled=move || app.updating.get() on:click=move |_| app.install_update()>
-                        {move || if app.updating.get() { "Installation…" } else { "Mettre à jour" }}
+                        {move || if app.updating.get() { txt("Installation…") } else { txt("Mettre à jour") }}
                     </button>
                 }.into_any()
             }}
-            <button class="soft" on:click=move |_| hidden.set(true)>"Plus tard"</button>
+            <button class="soft" on:click=move |_| hidden.set(true)>{txt("Plus tard")}</button>
         </aside>
     })
 }

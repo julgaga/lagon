@@ -2,6 +2,8 @@
 
 use leptos::prelude::*;
 
+use crate::i18n::txt;
+
 pub const STICKERS: [(&str, &str); 12] = [
     ("salut", "Salut"),
     ("coeur", "J'adore"),
@@ -68,10 +70,10 @@ fn drawing(name: &str) -> Option<String> {
 
 #[component]
 pub fn Sticker(#[prop(into)] name: String) -> impl IntoView {
-    let label = STICKERS.iter().find(|(n, _)| *n == name).map(|(_, l)| *l);
+    let label = STICKERS.iter().find(|(n, _)| *n == name).map(|(_, l)| txt(l));
     match drawing(&name) {
         Some(svg) => view! { <span class="sticker" role="img" aria-label=label inner_html=svg></span> }.into_any(),
-        None => view! { <span class="muted">"Ce sticker existe dans une version plus récente de Lagon"</span> }.into_any(),
+        None => view! { <span class="muted">{txt("Ce sticker existe dans une version plus récente de Lagon")}</span> }.into_any(),
     }
 }
 

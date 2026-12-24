@@ -5,6 +5,7 @@ use leptos::prelude::*;
 
 use crate::{
     api::Track,
+    i18n::{tf, txt},
     lrc,
     state::{app, App, Words},
     theme,
@@ -63,11 +64,11 @@ pub fn open(app: App) {
 
 fn save(app: App, track: &Track, text: &str) {
     if !theme::try_store(&key(track), text) {
-        return app.say("Impossible d'enregistrer ces paroles : la mémoire de l'appli est pleine");
+        return app.say(txt("Impossible d'enregistrer ces paroles : la mémoire de l'appli est pleine"));
     }
     app.writing.set(None);
     app.refresh_words(track);
-    app.say("Paroles enregistrées");
+    app.say(txt("Paroles enregistrées"));
 }
 
 #[component]
@@ -96,19 +97,19 @@ fn Editor() -> impl IntoView {
         theme::forget(&key(&track));
         app.writing.set(None);
         app.refresh_words(&track);
-        app.say("Tes paroles sont supprimées");
+        app.say(txt("Tes paroles sont supprimées"));
     };
     view! {
         <div class="writer rise">
-            <h2>"Paroles de « " {draft.track.name} " »"</h2>
-            <p class="muted">"Colle le texte ou écris-le, une phrase par ligne. Ensuite, cale chaque phrase sur la musique avec Espace."</p>
-            <textarea spellcheck="false" aria-label="Paroles" placeholder="Une phrase par ligne" prop:value=text
+            <h2>{tf("Paroles de « {} »", &[&draft.track.name])}</h2>
+            <p class="muted">{txt("Colle le texte ou écris-le, une phrase par ligne. Ensuite, cale chaque phrase sur la musique avec Espace.")}</p>
+            <textarea spellcheck="false" aria-label=txt("Paroles") placeholder=txt("Une phrase par ligne") prop:value=text
                 on:input:target=move |ev| app.writing.update(|w| if let Some(d) = w { d.text = ev.target().value() })></textarea>
             <div class="writer-row">
-                <button class="primary" disabled=empty on:click=move |_| begin(app)>"Caler avec Espace"</button>
-                <button class="soft" disabled=empty on:click=move |_| save(app, &track.get_value(), text().trim())>"Enregistrer"</button>
-                <button class="soft" on:click=move |_| app.writing.set(None)>"Annuler"</button>
-                {own.then(|| view! { <button class="soft" on:click=remove>"Supprimer"</button> })}
+                <button class="primary" disabled=empty on:click=move |_| begin(app)>{txt("Caler avec Espace")}</button>
+                <button class="soft" disabled=empty on:click=move |_| save(app, &track.get_value(), text().trim())>{txt("Enregistrer")}</button>
+                <button class="soft" on:click=move |_| app.writing.set(None)>{txt("Annuler")}</button>
+                {own.then(|| view! { <button class="soft" on:click=remove>{txt("Supprimer")}</button> })}
             </div>
         </div>
     }.into_any()
@@ -206,29 +207,29 @@ fn Tapper() -> impl IntoView {
         })
     };
     let hint = move || match (app.playing.get(), marks().len()) {
-        (false, _) => "En pause : appuie sur P pour reprendre",
-        (_, 0) => "Appuie sur Espace pile quand cette phrase commence",
-        _ => "Espace au début de chaque phrase",
+        (false, _) => txt("En pause : appuie sur P pour reprendre"),
+        (_, 0) => txt("Appuie sur Espace pile quand cette phrase commence"),
+        _ => txt("Espace au début de chaque phrase"),
     };
     view! {
         <div class="writer rise">
-            <p class="muted tap-count">{move || format!("{} sur {total}", marks().len())}</p>
+            <p class="muted tap-count">{move || tf("{} sur {}", &[&marks().len(), &total])}</p>
             {move || if here.get() {
-                view! { {shown} <button class="tap-key" on:click=move |_| tap()>"Espace"</button> <p class="muted">{hint}</p> }.into_any()
+                view! { {shown} <button class="tap-key" on:click=move |_| tap()>{txt("Espace")}</button> <p class="muted">{hint}</p> }.into_any()
             } else {
                 view! {
-                    <h2>"« " {name.clone()} " » n'est plus en lecture"</h2>
-                    <p class="muted">"Relance-le pour caler les phrases depuis le début, ou garde ce qui est déjà fait."</p>
+                    <h2>{tf("« {} » n'est plus en lecture", &[&name])}</h2>
+                    <p class="muted">{txt("Relance-le pour caler les phrases depuis le début, ou garde ce qui est déjà fait.")}</p>
                 }.into_any()
             }}
             <div class="writer-row">
                 {move || here.get().then(|| view! {
-                    <button class="soft" on:click=move |_| undo()>"← Phrase d'avant"</button>
-                    <button class="soft" on:click=move |_| app.toggle()>{move || if app.playing.get() { "Pause (P)" } else { "Reprendre (P)" }}</button>
+                    <button class="soft" on:click=move |_| undo()>{txt("← Phrase d'avant")}</button>
+                    <button class="soft" on:click=move |_| app.toggle()>{move || if app.playing.get() { txt("Pause (P)") } else { txt("Reprendre (P)") }}</button>
                 })}
-                <button class="soft" on:click=move |_| begin(app)>"Recommencer"</button>
-                {move || (!here.get() && !marks().is_empty()).then(|| view! { <button class="soft" on:click=move |_| keep()>"Garder"</button> })}
-                <button class="soft" on:click=move |_| back()>"Revoir le texte"</button>
+                <button class="soft" on:click=move |_| begin(app)>{txt("Recommencer")}</button>
+                {move || (!here.get() && !marks().is_empty()).then(|| view! { <button class="soft" on:click=move |_| keep()>{txt("Garder")}</button> })}
+                <button class="soft" on:click=move |_| back()>{txt("Revoir le texte")}</button>
             </div>
         </div>
     }.into_any()

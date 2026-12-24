@@ -5,6 +5,7 @@ use std::time::Duration;
 use leptos::{prelude::*, task::spawn_local};
 
 use crate::{
+    i18n::{tf, txt},
     api,
     eq::{Eq, Gains, LIMIT},
     pages::Visualizer,
@@ -209,17 +210,17 @@ pub fn Booth(deck: RwSignal<Deck>, names: RwSignal<Vec<String>>, #[prop(into)] q
                 <p class="booth-now" class:live=move || deck.with(Deck::any)>{move || {
                     let count = deck.with(|d| d.selected.iter().filter(|s| **s).count());
                     match count {
-                        0 => "Choisis une ligne pour commencer".to_string(),
-                        1 => "1 ligne en main".to_string(),
-                        n => format!("{n} lignes en main"),
+                        0 => txt("Choisis une ligne pour commencer").to_string(),
+                        1 => txt("1 ligne en main").to_string(),
+                        n => tf("{} lignes en main", &[&n]),
                     }
                 }}</p>
                 <dl>
-                    <dt><kbd>{move || name(0)}</kbd>" à "<kbd>{move || name(9)}</kbd></dt><dd>"Choisir une ligne ou la lâcher. Touche gardée : juste le temps de l'appui."</dd>
-                    <dt><kbd>"↑"</kbd><kbd>"↓"</kbd></dt><dd>"Monter ou descendre. Avec Maj, ça va plus vite."</dd>
-                    <dt><kbd>"←"</kbd><kbd>"→"</kbd></dt><dd>"Couper ou pousser à fond tant que tu appuies."</dd>
-                    <dt><kbd>{move || name(10)}</kbd><kbd>{move || name(11)}</kbd></dt><dd>"Tout choisir, ou revenir au réglage de départ."</dd>
-                    <dt><kbd>"Échap"</kbd></dt><dd>"Quitter et retrouver ton réglage."</dd>
+                    <dt><kbd>{move || name(0)}</kbd>" – "<kbd>{move || name(9)}</kbd></dt><dd>{txt("Choisir une ligne ou la lâcher. Touche gardée : juste le temps de l'appui.")}</dd>
+                    <dt><kbd>"↑"</kbd><kbd>"↓"</kbd></dt><dd>{txt("Monter ou descendre. Avec Maj, ça va plus vite.")}</dd>
+                    <dt><kbd>"←"</kbd><kbd>"→"</kbd></dt><dd>{txt("Couper ou pousser à fond tant que tu appuies.")}</dd>
+                    <dt><kbd>{move || name(10)}</kbd><kbd>{move || name(11)}</kbd></dt><dd>{txt("Tout choisir, ou revenir au réglage de départ.")}</dd>
+                    <dt><kbd>{txt("Échap")}</kbd></dt><dd>{txt("Quitter et retrouver ton réglage.")}</dd>
                 </dl>
             </div>
         </section>

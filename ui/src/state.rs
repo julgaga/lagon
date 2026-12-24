@@ -6,13 +6,16 @@ use serde_json::{json, Value};
 use wasm_bindgen::JsCast;
 
 use crate::{
+    i18n::{self, tf, tr, txt},
     api::{self, Track},
     color::{self, Tint},
     eq::Eq,
     lrc, mini,
     peek::Peek,
     social::Social,
+    artists::Fans,
     theme::{self, Theme},
+    together::Together,
     words,
 };
 
@@ -25,6 +28,7 @@ pub enum Route {
     Playlist(String),
     Album(String),
     Artist(String),
+    Artists,
     Lyrics,
     Equalizer,
     Friends,
@@ -36,6 +40,7 @@ pub enum Panel {
     None,
     Queue,
     Devices,
+    Together,
 }
 
 #[derive(Clone, PartialEq)]
@@ -52,6 +57,9 @@ pub enum Words {
 #[derive(Clone, Copy)]
 pub struct App {
     /// `None` tant que la session precedente n'est pas verifiee.
+    pub lang: RwSignal<&'static str>,
+    /// Nouvelle installation : la langue n'est pas encore choisie.
+    pub choosing: RwSignal<bool>,
     pub logged: RwSignal<Option<bool>>,
     pub route: RwSignal<Route>,
     history: RwSignal<Vec<Route>>,
@@ -99,6 +107,10 @@ pub struct App {
     pub discord: RwSignal<bool>,
 
     pub social: Social,
+    pub together: Together,
+    pub fans: Fans,
+    /// Titre demande, quand Spotify en joue une copie disponible dans ce pays.
+    linked: StoredValue<Option<String>>,
     pub words_on: RwSignal<bool>,
     pub words: RwSignal<Words>,
     /// Paroles en cours d'ecriture.
@@ -138,14 +150,17 @@ fn load_shortcuts() -> Vec<(String, String)> {
     SHORTCUTS.iter().map(|(action, _, default)| (action.to_string(), keys(action, default))).collect()
 }
 
-fn now() -> f64 {
+pub fn now() -> f64 {
     window().performance().map_or(0.0, |p| p.now())
 }
 
 impl App {
     pub fn new() -> Self {
+        let (lang, choosing) = i18n::start();
         let volume = theme::storage("volume").and_then(|v| v.parse().ok()).unwrap_or(0.6);
         Self {
+            lang: RwSignal::new(lang),
+            choosing: RwSignal::new(choosing && !api::is_mini()),
             logged: RwSignal::new(None),
             route: RwSignal::new(Route::Home),
             history: RwSignal::new(Vec::new()),
@@ -181,6 +196,9 @@ impl App {
             refused: RwSignal::new(Vec::new()),
             discord: RwSignal::new(theme::storage("discord").is_none_or(|v| !v.is_empty() && v != "0")),
             social: Social::new(),
+            together: Together::new(),
+            fans: Fans::new(),
+            linked: StoredValue::new(None),
             words_on: RwSignal::new(theme::storage("lyrics").as_deref() == Some("1")),
             words: RwSignal::new(Words::Off),
             writing: RwSignal::new(None),
@@ -190,6 +208,13 @@ impl App {
     /// Le son sort d'un autre appareil que Lagon.
     pub fn is_remote(self) -> bool {
         self.remote.read().is_some()
+    }
+
+    pub fn speak(self, code: &str) {
+        let lang = i18n::set(code);
+        i18n::mark(lang);
+        theme::store("lang", lang);
+        self.lang.set(lang);
     }
 
     pub fn go(self, route: Route) {
@@ -228,9 +253,9 @@ impl App {
         if error.contains("SESSION_EXPIREE") {
             api::stop_player();
             self.logged.set(Some(false));
-            self.say("Ta session Spotify a expiré, reconnecte-toi");
+            self.say(txt("Ta session Spotify a expiré, reconnecte-toi"));
         } else {
-            self.say(error);
+            self.say(tr(&error));
         }
     }
 
@@ -290,6 +315,11 @@ impl App {
     }
 
     fn play(self, body: Value) {
+        self.together.touch();
+        self.launch(body);
+    }
+
+    fn launch(self, body: Value) {
         spawn_local(async move {
             let query = self.device();
             let mut result = api::call("PUT", "/me/player/play", &query, Some(body.clone())).await;
@@ -305,7 +335,7 @@ impl App {
                 }
                 Ok(_) => {}
                 Err(e) if e.contains("Spotify 404") => {
-                    self.say("Aucun appareil prêt : ouvre l'appli Spotify, puis choisis-la ici");
+                    self.say(txt("Aucun appareil prêt : ouvre l'appli Spotify, puis choisis-la ici"));
                     self.panel.set(Panel::Devices);
                 }
                 Err(e) => self.fail(e),
@@ -317,6 +347,7 @@ impl App {
         if self.track.read_untracked().is_none() {
             return;
         }
+        self.together.touch();
         if self.is_local() {
             // L'affichage n'attend pas la fin du fondu.
             self.playing.update(|p| *p = !*p);
@@ -328,13 +359,22 @@ impl App {
     }
 
     pub fn next(self) {
+        if self.together.steer(self, "next") {
+            return;
+        }
+        self.together.touch();
         if self.is_local() { self.sdk("nextTrack", None) } else { self.send("POST", "/me/player/next", vec![]) }
     }
 
     pub fn previous(self) {
         if self.position.get_untracked() > 4000.0 {
-            self.seek(0.0);
-        } else if self.is_local() {
+            return self.seek(0.0);
+        }
+        if self.together.steer(self, "previous") {
+            return;
+        }
+        self.together.touch();
+        if self.is_local() {
             self.sdk("previousTrack", None);
         } else {
             self.send("POST", "/me/player/previous", vec![]);
@@ -342,6 +382,7 @@ impl App {
     }
 
     pub fn seek(self, ms: f64) {
+        self.together.touch();
         let ms = ms.max(0.0).round();
         self.set_position(ms);
         if self.is_local() {
@@ -349,6 +390,30 @@ impl App {
         } else {
             self.send("PUT", "/me/player/seek", vec![("position_ms", ms.to_string())]);
         }
+    }
+
+    // ---- Pour l'ecoute a plusieurs : sans compter comme un geste ----
+
+    /// Le titre `uri` est celui qu'on entend.
+    pub fn hears(self, uri: &str) -> bool {
+        self.track.with_untracked(|t| t.as_ref().is_some_and(|t| t.uri == uri)) || self.linked.with_value(|l| l.as_deref() == Some(uri))
+    }
+
+    pub fn follow(self, uri: &str, position: f64) {
+        self.launch(json!({ "uris": [uri], "position_ms": position.max(0.0).round() as u64 }));
+    }
+
+    /// Commande directe au lecteur de Lagon.
+    pub fn quiet(self, name: &'static str, value: Option<f64>) {
+        if let Some(ms) = value {
+            self.set_position(ms);
+        }
+        self.sdk(name, value.map(|v| v.max(0.0).round()));
+    }
+
+    /// Le son revient dans Lagon.
+    pub fn play_here(self) {
+        self.remote.set(None);
     }
 
     /// `commit` : fin du glissement. Un appareil externe n'est prevenu qu'a ce moment.
@@ -383,7 +448,7 @@ impl App {
             let mut query = self.device();
             query.push(("uri", track.uri));
             match api::call("POST", "/me/player/queue", &query, None).await {
-                Ok(_) => self.say(format!("« {} » ajouté à la file", track.name)),
+                Ok(_) => self.say(tf("« {} » ajouté à la file", &[&track.name])),
                 Err(e) => self.fail(e),
             }
         });
@@ -414,6 +479,11 @@ impl App {
             match api::call("PUT", "/me/player", &[], Some(body)).await {
                 Ok(_) => {
                     let own = self.local.get_untracked().as_ref() == Some(&id);
+                    if !own && self.together.inside() {
+                        // La synchronisation precise ne marche qu'avec le lecteur de Lagon.
+                        self.together.leave(self);
+                        self.say(txt("L'écoute à plusieurs se fait dans Lagon : tu l'as quittée"));
+                    }
                     self.remote.set((!own).then_some(id));
                     TimeoutFuture::new(600).await;
                     self.poll().await;
@@ -446,6 +516,7 @@ impl App {
             self.playing.set(false);
             return;
         }
+        self.linked.set_value(state["track"]["linked_from"]["uri"].as_str().map(str::to_string));
         let mut track = Track::parse(&state["track"]);
         if let Some(track) = &mut track {
             track.duration = state["duration"].as_f64().unwrap_or(track.duration);
@@ -520,7 +591,7 @@ impl App {
 
     pub fn open_mini(self) {
         if !api::is_app() {
-            return self.say("Le mini-lecteur existe seulement dans l'appli Windows");
+            return self.say(txt("Le mini-lecteur existe seulement dans l'appli Windows"));
         }
         self.set_full(false);
         self.command("open_mini", json!({}));
@@ -633,7 +704,7 @@ impl App {
             let song = track.filter(|_| on && playing).map(|t| json!({
                 "title": t.name, "artists": t.artists(), "album": t.album, "cover": t.cover,
                 "url": format!("https://open.spotify.com/track/{}", t.uri.rsplit(':').next().unwrap_or_default()),
-                "start": start as i64, "end": (start + t.duration / 1000.0) as i64,
+                "button": Some(txt("Ouvrir dans Spotify")).filter(|b| b.len() <= 32).unwrap_or("Spotify"), "start": start as i64, "end": (start + t.duration / 1000.0) as i64,
             }));
             spawn_local(async move {
                 TimeoutFuture::new(1000).await;
@@ -651,11 +722,11 @@ impl App {
                 Ok(v) => {
                     let version = v.as_str().map(str::to_string);
                     if version.is_none() && loud {
-                        self.say("Lagon est à jour");
+                        self.say(txt("Lagon est à jour"));
                     }
                     self.update.set(version);
                 }
-                Err(_) if loud => self.say("Impossible de vérifier les mises à jour pour l'instant"),
+                Err(_) if loud => self.say(txt("Impossible de vérifier les mises à jour pour l'instant")),
                 Err(_) => {}
             }
         });
@@ -667,7 +738,7 @@ impl App {
             if let Err(e) = api::invoke("install_update", json!({})).await {
                 self.updating.set(false);
                 self.update_failed.set(true);
-                self.say(format!("La mise à jour a échoué : {e}"));
+                self.say(tf("La mise à jour a échoué : {}", &[&tr(&e)]));
             }
         });
     }
@@ -689,7 +760,7 @@ impl App {
     pub fn start(self) {
         listen(self, "sp-ready", |app, v| app.local.set(v["device_id"].as_str().map(str::to_string)));
         listen(self, "sp-state", App::on_sdk_state);
-        listen(self, "sp-error", |app, v| app.fail(v["message"].as_str().unwrap_or("Erreur du lecteur").into()));
+        listen(self, "sp-error", |app, v| app.fail(v["message"].as_str().unwrap_or(txt("Erreur du lecteur")).into()));
         listen(self, "eq-status", |app, v| {
             let status = v.as_str().unwrap_or_default();
             app.eq_live.set(status == "active");
@@ -699,21 +770,22 @@ impl App {
                 app.set_visual(false);
                 api::stop_player();
                 api::start_player(app.volume.get_untracked());
-                app.say("L'égaliseur et le visualiseur coupaient le son : ils sont désactivés, relance ton titre");
+                app.say(txt("L'égaliseur et le visualiseur coupaient le son : ils sont désactivés, relance ton titre"));
             }
         });
         listen(self, "sp-fail", |app, v| {
             app.local.set(None);
             app.say(match v["type"].as_str() {
-                Some("account_error") => "Spotify Premium est nécessaire pour écouter ici",
-                Some("authentication_error") => "Spotify a refusé le lecteur, reconnecte-toi",
-                _ => "Le son ne peut pas sortir d'ici : ouvre l'appli Spotify, je la piloterai",
+                Some("account_error") => txt("Spotify Premium est nécessaire pour écouter ici"),
+                Some("authentication_error") => txt("Spotify a refusé le lecteur, reconnecte-toi"),
+                _ => txt("Le son ne peut pas sortir d'ici : ouvre l'appli Spotify, je la piloterai"),
             });
         });
 
         self.clock();
         self.desktop();
         self.social.start(self);
+        self.together.start(self);
         // Un appareil externe ne previent pas : on le consulte.
         let _ = set_interval_with_handle(
             move || {

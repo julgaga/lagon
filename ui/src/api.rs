@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use wasm_bindgen::prelude::*;
 
-use crate::state::Route;
+use crate::{i18n::txt, state::Route};
 
 #[wasm_bindgen(js_namespace = ["window", "bridge"])]
 extern "C" {
@@ -44,7 +44,7 @@ fn message(error: JsValue) -> String {
     error
         .as_string()
         .or_else(|| js_sys::Reflect::get(&error, &"message".into()).ok()?.as_string())
-        .unwrap_or_else(|| "Erreur inconnue".into())
+        .unwrap_or_else(|| txt("Erreur inconnue").into())
 }
 
 pub async fn pixels(url: &str) -> Option<Vec<u8>> {
@@ -111,9 +111,9 @@ pub enum Kind {
 impl Kind {
     pub fn label(self) -> &'static str {
         match self {
-            Kind::Album => "Album",
-            Kind::Playlist => "Playlist",
-            Kind::Artist => "Artiste",
+            Kind::Album => txt("Album"),
+            Kind::Playlist => txt("Playlist"),
+            Kind::Artist => txt("Artiste"),
         }
     }
 }

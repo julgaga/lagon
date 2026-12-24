@@ -1,0 +1,486 @@
+Choose your language
+You can change it any time in Appearance.
+Language
+Continue
+All set!
+You're connected. You can close this tab and go back to Lagon.
+Connection refused
+Go back to Lagon to try again.
+Nothing here
+Go back to Lagon.
+Address copied
+Couldn't copy, select the address by hand
+The Spotify sign-in page is open in your browser. Click Agree and Lagon will come back on its own.
+Connect your Spotify Premium account. You'll only have to do it once.
+Reopen the page
+Sign in with Spotify
+Change Client ID
+First time: Spotify asks for a free personal key. It takes two minutes.
+Open the Spotify page. Enter Lagon as the name, add a description, and tick *Web API* and *Web Playback SDK*.
+Open the Spotify page
+In *Redirect URIs*, paste this address, click Add, then save.
+Copy
+Copy the *Client ID* shown there and paste it here. Sign-in opens on its own.
+Home
+Search
+Playlists
+Liked songs
+Lyrics
+Friends
+Equalizer
+Appearance
+Pages
+Back
+Loading
+Play {}
+Preview
+Preview of {}
+Add to queue
+Add to a playlist
+Send to a friend
+Hello
+Good evening
+Your recent plays will show up here.
+Your playlists
+Recently played
+On repeat this month
+Song, artist, album or playlist
+Search
+Type a few letters to search all of Spotify.
+No results. Check the spelling or try the artist's name.
+Songs
+Artists
+Albums
+You don't have any playlists on Spotify yet.
+Try again
+Show more
+Your collection
+Playlist
+Album
+Spotify doesn't share this playlist's contents with other apps. You can still start it with Play.
+{} by {}
+Play
+Nothing here yet.
+Artist not found
+Artist
+Worth a listen
+Albums and singles
+No albums available.
+Edit the lyrics
+Sync the lyrics
+Add the lyrics
+Show the lyrics?
+They come from LRCLIB, a free and open database. The song, artist, album and length of everything you play will be sent to it.
+Good to know: Spotify's rules for developers forbid adding lyrics from another service.
+Turn on lyrics
+No music playing
+Play a song and its lyrics will show up here.
+Lyrics not synced
+Instrumental
+No lyrics, just enjoy the music.
+Lyrics not found
+LRCLIB doesn't have this song yet. You can add its lyrics with the button under the disc.
+Lyrics unavailable
+Theme applied
+This text isn't a valid theme
+Theme copied
+Your vinyl
+Vinyl style
+Colors
+Accent
+Background
+Glow
+Text
+Automatic mood
+Cover as background
+Glass
+Tint
+Blur
+Magnifier effect
+Rounded corners
+Text and lyrics
+Font
+Lyrics size
+Tilt
+Lyrics (LRCLIB)
+Layout
+Menu on the right
+Player at the top
+Visualizer
+Animations
+Light mode (slow PC)
+Your CSS
+Custom CSS
+Share a theme
+Theme to import
+Paste a theme here
+Copy my theme
+Apply this theme
+Reset everything
+Account and version
+Check for updates
+Replay the tour
+Sign out of Spotify
+None
+Shift
+Space
+Page Up
+Page Down
+Add Ctrl or Alt to the combination
+Shortcuts everywhere in Windows
+Already used by another program
+Press the keys…
+Click, then type your combination. Backspace removes it, Esc cancels.
+Discord status
+Show what I'm listening to
+Your song appears on your profile when Discord is open on this PC.
+Welcome to Lagon
+Your Spotify music, in an app that suits you. Want a one-minute tour?
+Everything starts here
+Your home page, search, playlists, artists and liked songs. We'll visit the rest right now.
+The player
+It follows you on every page. The + puts the song in a playlist, and you can also see what's next, switch devices or open the mini player.
+play or pause
+Vinyl and lyrics
+The disc moves with the music. Lyrics scroll next to it if you turn them on.
+full screen
+Your friends
+If you turn this page on, you get your Lagon ID. Swap it with a friend to chat, and send each other songs, playlists and stickers.
+Your sound
+Pick a preset, like Bass boost or Gaming, or move the sliders. Your own setting is kept in Custom.
+Make it yours
+Vinyl or cassette, colors, glass, layout: you change it all here. Further down, you can also turn off the Discord status, which shows your friends what you're playing.
+Your turn
+Two shortcuts to remember. You can replay this tour from Appearance.
+find a song or an action
+Ctrl + Alt + Space
+pause from any app
+Tour of Lagon
+Skip
+Let's go
+Finish
+Next
+Skip the tour
+Nothing playing
+Pick a song to get started
+Player
+Open the lyrics
+Shuffle
+Previous
+Pause
+Play
+Repeat
+Repeat off
+Repeat the list
+Repeat the song
+Position in the song
+Like
+Queue
+Devices
+Mini player
+Full screen (F11)
+Full screen
+Volume
+Up next
+The queue is empty. Add a song with the queue button in any list.
+Device
+Playing now
+Listen here
+Listen on
+No devices. Open the Spotify app on your PC or phone, then reopen this menu.
+Back to Lagon
+Windows blocked the installation
+Download it by hand
+Lagon {} is ready
+Installing…
+Update
+Later
+Play or pause
+Next song
+Previous song
+Shuffle play
+Turn on or off
+Change mode
+Like this song
+Add or remove
+Add this song to a playlist
+Current song
+Send this song to a friend
+Always on top
+See what's next
+Switch devices
+Listen somewhere else
+Page
+The basics of Lagon
+Appearance and settings
+Song · {}
+Quick palette
+A song, an artist, an action…
+Search or run an action
+Nothing yet. Keep typing or try another word.
+Untitled
+Spotify didn't create the playlist
+Added to {}
+You're all set, pick your playlist
+Create “{}”
+New private playlist
+You have no playlists of your own. Type a name to create one.
+Close
+One permission needed
+To edit your playlists, Spotify needs your approval. The page opens in your browser, and you only do it once.
+Reopen the Spotify page
+Allow in Spotify
+Find a playlist or create one
+Find or create a playlist
+Spotify doesn't show this playlist's contents to other apps. You can still play it.
+{} songs
+{} song
+There's nothing in it yet.
+and {} more songs
+and 1 more song
+Open
+Close the preview
+Couldn't save these lyrics: the app's storage is full
+Lyrics saved
+Your lyrics have been deleted
+Lyrics for “{}”
+Paste the text or type it, one line per phrase. Then sync each phrase to the music with Space.
+One phrase per line
+Sync with Space
+Save
+Cancel
+Delete
+Paused: press P to resume
+Press Space right when this phrase starts
+Space at the start of each phrase
+{} of {}
+“{}” is no longer playing
+Play it again to sync from the beginning, or keep what's already done.
+← Previous phrase
+Pause (P)
+Resume (P)
+Start over
+Keep
+Back to the text
+Neutral
+Bass boost
+Extreme bass
+Gaming
+Clear voices
+Clear treble
+Rap
+Electro
+Rock
+Pop
+Acoustic
+Night
+Custom
+DJ mode
+Off
+Working on your music
+Waiting for a song
+Keep this setting
+Leave
+Reset
+Turn on the equalizer
+{} hertz
+You're listening on another device: the equalizer only affects sound played by Lagon.
+Presets
+Pick a band to begin
+1 band in hand
+{} bands in hand
+Pick a band or let it go. Hold the key: only while you press.
+Up or down. With Shift, it goes faster.
+Cut or push to the max while you press.
+Pick them all, or go back to the starting point.
+Esc
+Leave and get your setting back.
+Classic
+Colored
+Clear
+Illustrated
+Cassette
+Lagoon
+Ember
+Orchard
+Midnight
+Frost
+Volume up
+Volume down
+Your Spotify session has expired, sign in again
+No device ready: open the Spotify app, then pick it here
+“{}” added to the queue
+The mini player only exists in the Windows app
+Open in Spotify
+Lagon is up to date
+Can't check for updates right now
+The update failed: {}
+Player error
+The equalizer and visualizer were cutting the sound: they're now off, play your song again
+You need Spotify Premium to listen here
+Spotify refused the player, sign in again
+Sound can't play from here: open the Spotify app and I'll control it
+No nickname
+Your ID is no longer recognized
+The server can't find your account anymore. You can start again with a new ID, but you'll have to add your friends again.
+Create a new ID
+The friends server is asleep
+Lagon keeps retrying on its own. Your music still works.
+Listen with your friends
+Chat and send each other songs, playlists and stickers. When you turn this page on, you get a Lagon ID to give to your friends.
+Turn on friends
+Your nickname, friends list and messages are then kept on Lagon's server, without end-to-end encryption. You can erase everything in Appearance.
+Your Lagon ID is {}. Choose the nickname your friends will see.
+Your nickname
+Your messages go through Lagon's server and are kept there. They aren't end-to-end encrypted: don't put anything secret in them.
+wants to add you
+Accept
+Accept {}
+Decline
+Decline {}
+Request sent
+Cancel the request
+Nobody here yet. Give your ID to a friend, or enter theirs.
+Pick someone to chat with and send them music.
+Couldn't copy the ID
+Save the nickname
+Change nickname
+Copy my ID
+ID copied!
+Offline, trying again soon…
+A friend's ID
+ID of a friend to add
+Add
+Add this friend
+You: {}
+Say hello!
+Today
+Yesterday
+Online
+Offline
+Options
+Remove
+Block
+Close the options
+Block {}?
+Remove {}?
+Yes
+No
+Earlier messages
+Send this sticker
+First message? Send them a wave.
+Unreadable song
+Not sent. Try again
+Stickers
+Send music
+Write a message
+Message
+Send
+Music to send
+A song, an album, a playlist
+Search for music to send
+Right now
+No results.
+Add a friend first
+Swap your IDs on the Friends page, and you'll be able to send each other music.
+Open the Friends page
+Sent
+Erase your ID, friends and messages?
+Yes, erase everything
+Delete my Friends account
+The friends server can't be reached, try again in a moment
+Sticker
+Message from a newer version of Lagon
+{} wants to add you as a friend
+{} is now your friend
+Hi
+Love it
+LOL
+Dancing
+That's fire
+Chill
+Well done
+Party time
+What?!
+Sleepy
+Sad
+Angry
+This sticker exists in a newer version of Lagon
+Unknown error
+Can't reach Spotify: {}
+Connection refused ({}): {}
+Couldn't open the browser: {}
+Spotify refused: {}
+Too many requests to Spotify, try again in {} seconds
+Spotify {}: no details
+Can't read the Windows vault: {}
+The lyrics service answered {}
+The Client ID is missing
+Sign-in abandoned after 3 minutes
+Spotify didn't give a refresh token
+Can't reach Spotify, check your connection
+Window not found
+The app is already up to date
+Windows couldn't store your ID
+Can't reach the lyrics service
+Too many lyrics requests, try again in a minute
+Player offline, reconnecting…
+Press play to start the sound
+The player isn't ready
+Choose your nickname first
+You're already friends
+Nobody has this ID, check it
+Your friends list is full
+You're no longer friends
+Lagon's server had a problem
+Slow down! Try again in a little while
+At least one letter is needed
+An ID has 8 letters and digits, like 7KQ4-M2XD
+That's your own ID
+Invalid ID
+Invalid message
+This message can't be sent
+Following {}
+You no longer follow {}
+Unfollow {}
+Follow {}
+Following
+Follow
+No artist by that name.
+You don't follow anyone yet. Search for an artist above and follow them: their new releases will show up here.
+To see and change who you follow, Spotify needs your approval. The page opens in your browser, and you only do it once.
+Find an artist to follow
+New releases
+What your artists have released in the last three months.
+Artists you follow
+You often listen to them
+Listen together
+With a friend, at the same time
+Listening together happens in Lagon: you've left the session
+Invitation sent
+The listening session is over
+{} is listening with you
+{} left the session
+{} resumed the music
+{} paused the music
+{} is picking the music
+{} invites you to listen together
+You'll hear and control the same music
+Join
+Waiting for your friends…
+Listening together
+Syncing…
+This song won't play for you
+You, leading the music
+You
+Leading the music
+Listening with you
+The same music, at the same moment, each with your own Spotify Premium account. Anyone can pause, skip to the next song or pick another one.
+Turn on the Friends page first.
+No other friends online right now.
+Invite
+Leave the session
+This listening session is over
+There are already 8 of you, it's full
+This song can't be shared
+Unknown action
