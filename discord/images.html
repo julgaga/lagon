@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Inter;src:url(../ui/fonts/InterVariable.woff2);font-weight:100 900}
+*{box-sizing:border-box}html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:#050708;font-family:Inter}
+.bg{position:absolute;inset:0;background:radial-gradient(circle at 22% 12%,#4c8188,transparent 55%),radial-gradient(circle at 85% 95%,#1d3f49,transparent 55%),#071013}
+.disc{--d:80vmin;position:absolute;width:var(--d);height:var(--d);border-radius:50%;transform:translate(-50%,-50%);left:50%;top:50%;background:
+ conic-gradient(from 20deg,transparent 0 6%,rgb(255 255 255/.26) 13%,transparent 21% 50%,rgb(255 255 255/.2) 62%,transparent 70%),
+ repeating-radial-gradient(circle,#0a0c0e 0 calc(var(--d)*.008),#1a1f22 calc(var(--d)*.010) calc(var(--d)*.016));
+ box-shadow:0 calc(var(--d)*.05) calc(var(--d)*.14) rgb(0 0 0/.6),inset 0 0 0 calc(var(--d)*.004) rgb(255 255 255/.22)}
+.disc:before{content:"";position:absolute;inset:27%;border-radius:50%;background:linear-gradient(135deg,#c9efe7,#8fc9c0 45%,#3f757c);box-shadow:inset 0 0 0 calc(var(--d)*.006) rgb(255 255 255/.35)}
+.disc:after{content:"";position:absolute;inset:47%;border-radius:50%;background:#050708}
+.text{position:absolute;color:#f2f4f5}h1{margin:0;font-weight:750;letter-spacing:-.045em;line-height:1}p{margin:0;color:#b9c6ca;font-weight:500}
+.icone .disc{--d:82vmin}.lagon .disc{--d:97vmin}
+.lagon_grand .disc{--d:66vmin;top:42%}.lagon_grand .text{left:0;right:0;bottom:7vmin;text-align:center}.lagon_grand h1{font-size:14vmin}.lagon_grand p{display:none}
+.banniere .disc{--d:150vmin;left:82%;top:58%}.banniere .text{left:8vmin;top:50%;transform:translateY(-50%)}.banniere h1{font-size:33vmin}.banniere p{font-size:8vmin;margin-top:5vmin}
+.couverture .disc{--d:104vmin;left:76%;top:54%}.couverture .text{left:10vmin;top:50%;transform:translateY(-50%)}.couverture h1{font-size:23vmin}.couverture p{font-size:4.6vmin;margin-top:4vmin}
+</style><div class="bg"></div><div class="disc"></div><div class="text"><h1>Lagon</h1><p>Ta musique, dans un bel écrin.</p></div>
+<script>const k=location.hash.slice(1);document.body.className=k;if(k=="icone"||k=="lagon")document.querySelector(".text").remove()</script>

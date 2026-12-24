@@ -1,0 +1,64 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Lagon",
+  "version": "0.10.0",
+  "identifier": "fr.julien.spotifyrust",
+  "build": {
+    "frontendDist": "../ui/dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Lagon",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 900,
+        "minHeight": 600,
+        "theme": "Dark",
+        "backgroundColor": "#050708",
+        "useHttpsScheme": true
+      }
+    ],
+    "security": {
+      "csp": "script-src 'self' 'wasm-unsafe-eval' https://sdk.scdn.co; frame-src https://sdk.scdn.co; object-src 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "createUpdaterArtifacts": true,
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
+    "publisher": "Julien",
+    "licenseFile": "conditions.txt",
+    "license": "MIT",
+    "shortDescription": "Client Spotify de bureau",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "French"
+        ],
+        "installerIcon": "icons/icon.ico"
+      }
+    }
+  },
+  "mainBinaryName": "Lagon",
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg2QUY2OTA2REE1MTQ0RDIKUldUU1JGSGFCbW12aHIyV3VOZlNSRW5hSjhLSGhoa1RKN0JvcGthY1h3cUduRDA4eUl3Y2FhVk4K",
+      "endpoints": [
+        "https://github.com/julgaga/lagon/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+# Compile l'installeur sur une machine de GitHub, a partir du code public.
+# La signature SignPath s'ajoutera ici une fois le projet accepte.
+name: Compiler
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add wasm32-unknown-unknown
+      - run: cargo install --locked trunk tauri-cli
+      - run: trunk build --release
+        working-directory: ui
+      # La mise a jour automatique est signee plus tard, avec une cle qui ne vient jamais ici.
+      - run: cargo tauri build --bundles nsis --config '{"bundle":{"createUpdaterArtifacts":false}}' -- --locked --features custom-protocol
+        shell: bash
+        working-directory: src-tauri
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lagon-non-signe
+          path: src-tauri/target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
