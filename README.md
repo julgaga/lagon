@@ -84,7 +84,11 @@ Ce que Lagon envoie, et à qui : [CONFIDENTIALITE.md](CONFIDENTIALITE.md).
 
 ## Code signing policy
 
-Lagon n'est pas encore signé. Une demande auprès de SignPath Foundation est prévue.
+Status: application to SignPath Foundation in preparation. Releases are **not signed yet**. Once accepted: free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
 - Committers, reviewers and approvers: [julgaga](https://github.com/julgaga)
 - Privacy policy: [CONFIDENTIALITE.md](CONFIDENTIALITE.md)
+
+## In English
+
+Lagon is a customizable Spotify desktop client for Windows, written in Rust (Tauri and Leptos). It needs a Spotify Premium account and is not affiliated with Spotify. The interface is in French. License: MIT.
